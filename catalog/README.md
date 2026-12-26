@@ -20,6 +20,9 @@
   `released` is a year, a month (`2026-11`) or a day. `picture` is a PNG beside it, 3 wide to 4 high, at most 600x800
   and 512 KB; use only a picture you may publish. All but `kind`, `id` and `name` may be left out. Check with
   `vtpkg catalog check catalog/games`. A game is listed once `index.games` of `owner-state.json` names it.
+  Where the pictures are from: `gta6.png` is the game's logo from Wikimedia Commons ("Grand Theft Auto VI logo (with
+  gradient).svg", listed there as public domain, a text logo) on a plain background. The logo is a trademark of its owner,
+  shown only to name the game; VI Translator is not affiliated with it.
 - `root/<v>.json` and `root/<v>.json.sig`: the root documents from the offline root ceremony (design
   8.2).
 

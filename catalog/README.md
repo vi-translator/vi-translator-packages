@@ -10,6 +10,16 @@
   `mirrors` names, 1,000 files in each; when one is full, add the next at the end and keep the others).
   Changes come only from the owner's own PRs or a `takedown/*` Release PR; `vtpkg publish` refuses
   anything else and refuses a release that drops a revocation.
+- `owner_github_login` in it is the name shown as "By @..." beside the owner's packages; `github_login` of a namespace in
+  `community/publishers.json` is the same for its author. Update them when an account is renamed.
+- `games/<id>.json`: what the app shows of a game when a player picks one:
+
+      {"kind": "game", "id": "gta6", "name": {"en": "Grand Theft Auto VI"}, "developer": "Rockstar Games",
+       "publisher": "Rockstar Games", "released": "2026-11-19", "picture": "gta6.png"}
+
+  `released` is a year, a month (`2026-11`) or a day. `picture` is a PNG beside it, 3 wide to 4 high, at most 600x800
+  and 512 KB; use only a picture you may publish. All but `kind`, `id` and `name` may be left out. Check with
+  `vtpkg catalog check catalog/games`. A game is listed once `index.games` of `owner-state.json` names it.
 - `root/<v>.json` and `root/<v>.json.sig`: the root documents from the offline root ceremony (design
   8.2).
 

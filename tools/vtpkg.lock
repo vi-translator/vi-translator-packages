@@ -13,8 +13,8 @@
 #   url_windows     https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v<version>/vtpkg-x86_64-windows.exe
 #   sha256_windows  the Windows binary's hash from the same release
 # A value left at OWNER-TO-FILL stops every workflow that needs vtpkg (fails closed).
-version=0.1.0
-url=https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v0.1.0/vtpkg-x86_64-linux
-sha256=c75986203113e82d3d029fcf5c8c6e4ebacac9e6a1e73b46d42afda1f094d7f6
-url_windows=https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v0.1.0/vtpkg-x86_64-windows.exe
-sha256_windows=674e3c4cba559a5c05c214f16dfa945d41eab4d4c92e151934c071685a2f21f5
+version=0.2.0
+url=https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v0.2.0/vtpkg-x86_64-linux
+sha256=a4bac3c3f831c24dd3401985417e234e83a19ae51b1fb5e3b01b2fb21e8e8b39
+url_windows=https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v0.2.0/vtpkg-x86_64-windows.exe
+sha256_windows=ec5fbfc446507ec3946f74d285068853c35e2abbf4a793d2a8cd319158e1da86

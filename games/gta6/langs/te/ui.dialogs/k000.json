@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "మీరు మార్పులను సేవ్ చేయకూడదని నిర్ణయిస్తే, అవి వాటి మునుపటి విలువలకు పునరుద్ధరించబడతాయి.",
+  "u.dialogs.change_control_scheme.title": "కంట్రోల్ స్కీమ్ మార్చాలా?",
+  "u.dialogs.controller_disconnected.line": "గేమ్ ఆడటానికి మీ {controller} వైర్‌లెస్ కంట్రోలర్‌ను కనెక్ట్ చేయండి.",
+  "u.dialogs.controller_disconnected.title": "కంట్రోలర్ డిస్‌కనెక్ట్ అయింది"
+}

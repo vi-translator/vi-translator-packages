@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Якщо ви вирішите не зберігати зміни, буде відновлено попередні значення.",
+  "u.dialogs.change_control_scheme.title": "ЗМІНИТИ СХЕМУ КЕРУВАННЯ?",
+  "u.dialogs.controller_disconnected.line": "Під'єднайте бездротовий контролер {controller}, щоб грати.",
+  "u.dialogs.controller_disconnected.title": "КОНТРОЛЕР ВІД'ЄДНАНО"
+}

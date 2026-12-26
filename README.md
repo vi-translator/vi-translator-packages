@@ -22,13 +22,21 @@ Never edit `published` by hand: the app refuses files that do not match the sign
     games/<id>/strings/            the original-language catalog
     games/<id>/langs/<lang>/       translations (lang.json, status.json, shards)
     games/<id>/evidence/           cost and profiling evidence for grant requests
-    games/<id>~<variant>/          a variant (DLC, edition): package/ and evidence/ only
+    games/<id>~<name>/             one more package of the same game (another author's, or a DLC or edition):
+                                   package/ and evidence/ only; the game's texts are shared
     libraries/<id>/                shared recipe libraries (publisher and maintainers in community/publishers.json)
     catalog/                       owner state and root documents (owner only)
+    catalog/games/<id>.json, .png  the games catalog: name, makers, release date and picture (owner only)
     community/                     publishers, reviewers, reserved ids, the negative corpus (owner only)
                                    review-exceptions.json: what reviewers let through, and why
     schema/, spec/, keying/        the formats (owner only; copies from the core)
     tools/                         CI rules, risk routes and the vtpkg pin (owner only)
+
+## Several packages of one game
+
+A game can have any number of packages. The official one (`vt.<game>`, by the owner) is listed first and marked
+"Official"; the others follow, each with "By @<its author's GitHub name>". An author's package has an id of its own
+(`c.<author>.<name>`); Package Studio puts it into `games/<id>~<author>-<name>/` by itself.
 
 ## How a change gets to players
 

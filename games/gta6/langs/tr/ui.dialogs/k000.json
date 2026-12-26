@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Değişikliklerinizi kaydetmemeye karar verirseniz önceki değerlerine geri döndürülecekler.",
+  "u.dialogs.change_control_scheme.title": "KONTROL ŞEMASI DEĞİŞTİRİLSİN Mİ?",
+  "u.dialogs.controller_disconnected.line": "Oyunu oynamak için {controller} kablosuz kumandanızı bağlayın.",
+  "u.dialogs.controller_disconnected.title": "KUMANDA BAĞLANTISI KESİLDİ"
+}

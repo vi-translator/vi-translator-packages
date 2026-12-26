@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "உங்கள் மாற்றங்களைச் சேமிக்க வேண்டாம் என்று முடிவு செய்தால், அவை முந்தைய மதிப்புகளுக்கு மீட்டமைக்கப்படும்.",
+  "u.dialogs.change_control_scheme.title": "கட்டுப்பாட்டு அமைப்பை மாற்றவா?",
+  "u.dialogs.controller_disconnected.line": "கேமை விளையாட உங்கள் {controller} வயர்லெஸ் கட்டுப்படுத்தியை இணைக்கவும்.",
+  "u.dialogs.controller_disconnected.title": "கட்டுப்படுத்தி துண்டிக்கப்பட்டது"
+}

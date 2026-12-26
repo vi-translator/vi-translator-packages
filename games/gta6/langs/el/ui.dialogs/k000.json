@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Αν αποφασίσεις να μην αποθηκεύσεις τις αλλαγές σου, θα επανέλθουν στις προηγούμενες τιμές τους.",
+  "u.dialogs.change_control_scheme.title": "ΑΛΛΑΓΗ ΔΙΑΤΑΞΗΣ ΧΕΙΡΙΣΜΩΝ;",
+  "u.dialogs.controller_disconnected.line": "Συνδέστε το ασύρματο χειριστήριο {controller} για να παίξετε.",
+  "u.dialogs.controller_disconnected.title": "ΤΟ ΧΕΙΡΙΣΤΗΡΙΟ ΑΠΟΣΥΝΔΕΘΗΚΕ"
+}

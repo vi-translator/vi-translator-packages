@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Ha úgy döntesz, hogy nem mented a módosításokat, az előző értékek lesznek visszaállítva.",
+  "u.dialogs.change_control_scheme.title": "IRÁNYÍTÁSI SÉMA MÓDOSÍTÁSA?",
+  "u.dialogs.controller_disconnected.line": "A játékhoz csatlakoztasd a {controller} vezeték nélküli kontrollert.",
+  "u.dialogs.controller_disconnected.title": "KONTROLLER LEVÁLASZTVA"
+}

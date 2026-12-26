@@ -1,1 +1,1 @@
-{"kind":"signatures","domain":"vi-translator-catalog-v1","body_sha256":"2eb385add8570c5f6c4791effdd4c0f56e18f01e7452d391ef1de3b3f933582e","signatures":[{"keyid":"cat-1","sig":"+NArkpTQN+i1HVndCTRiIMaaugwxB9JGpFWHSfHKY2IYkdn87gtRNQgiHDHFr2wUDqjdNbUPFwjm+ACZp+WvCA=="}]}
+{"kind":"signatures","domain":"vi-translator-catalog-v1","body_sha256":"bf8488af7ce4ded4755a28565d5dfaf79d1ef2eb6f10623f579b9189a9722551","signatures":[{"keyid":"cat-1","sig":"RsDv//j3mEKy4nMXh0sQBuUcP8ev5KeGzxbKGlFKGwGZcX6dejpw30cxuJGAmbmr+ZrhkvP8C3w+cKUpvCj1BA=="}]}

@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Dacă decizi să nu salvezi modificările, acestea vor reveni la valorile anterioare.",
+  "u.dialogs.change_control_scheme.title": "SCHIMBI SCHEMA DE CONTROL?",
+  "u.dialogs.controller_disconnected.line": "Conectează controlerul wireless {controller} pentru a juca.",
+  "u.dialogs.controller_disconnected.title": "CONTROLER DECONECTAT"
+}

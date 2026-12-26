@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Nếu bạn chọn không lưu các thay đổi, chúng sẽ được khôi phục về giá trị trước đó.",
+  "u.dialogs.change_control_scheme.title": "THAY ĐỔI SƠ ĐỒ ĐIỀU KHIỂN?",
+  "u.dialogs.controller_disconnected.line": "Hãy kết nối tay cầm không dây {controller} để chơi trò chơi.",
+  "u.dialogs.controller_disconnected.title": "TAY CẦM ĐÃ NGẮT KẾT NỐI"
+}

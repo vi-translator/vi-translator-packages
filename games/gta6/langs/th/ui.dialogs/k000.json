@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "หากคุณเลือกไม่บันทึกการเปลี่ยนแปลง ค่าต่างๆ จะถูกคืนกลับเป็นค่าก่อนหน้า",
+  "u.dialogs.change_control_scheme.title": "เปลี่ยนรูปแบบการควบคุมหรือไม่?",
+  "u.dialogs.controller_disconnected.line": "เชื่อมต่อคอนโทรลเลอร์ไร้สาย {controller} ของคุณเพื่อเล่นเกม",
+  "u.dialogs.controller_disconnected.title": "คอนโทรลเลอร์ถูกตัดการเชื่อมต่อ"
+}

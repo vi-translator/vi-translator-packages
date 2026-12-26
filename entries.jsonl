@@ -8,3 +8,6 @@
 {"i":7,"prev":"e449c21f374aee7d2f5ece145fd5ac72ee9845853f103f9293f6acddbc76dadc","kind":"detail","sha256":"537f79c5751bfe703cd99f12da82a2b0adc00de45fe59c163889cd2024438f10","root_v":1,"seq":3,"issued":"2026-12-26T03:30:03Z"}
 {"i":8,"prev":"eb527d3e37aabfa84c397689578e719f107e12972c35d7b3f545b1204cdbd8f5","kind":"index","sha256":"2eb385add8570c5f6c4791effdd4c0f56e18f01e7452d391ef1de3b3f933582e","root_v":1,"seq":3,"issued":"2026-12-26T03:30:03Z"}
 {"i":9,"prev":"d5d325f8e6c85b1a1b1c86255c04c61787f84835dddf3c077d682ca3ad136c92","kind":"timestamp","sha256":"99bb02e3fc0b942002ddb18b5fbeed8488f5cdc705113c1614c9ef6b3ca22373","root_v":1,"seq":3,"issued":"2026-12-26T03:30:03Z"}
+{"i":10,"prev":"74d5c62294b8c87ac6b6ca91aaa1b7872c3a417ef745247bc7269cccd745fb1d","kind":"detail","sha256":"4a52b8a77c557a64bd6f236f924235e7db20dd53c20dcbd3452e0081d8b1fdd1","root_v":1,"seq":4,"issued":"2026-12-26T03:39:58Z"}
+{"i":11,"prev":"a21bf829d71b632a6e1ab16e6f3d0ce2c2c448ab7688eba67fb5bfdf743a15ea","kind":"index","sha256":"bf8488af7ce4ded4755a28565d5dfaf79d1ef2eb6f10623f579b9189a9722551","root_v":1,"seq":4,"issued":"2026-12-26T03:39:58Z"}
+{"i":12,"prev":"5c442403986ae743d005fc8918d946d8b51f6665ebc4b6ba41006ba296a23011","kind":"timestamp","sha256":"082ddc3fe1e4f8fd0d0523d3be2d688a333296a9cc417c97d5f0eff59c4322f0","root_v":1,"seq":4,"issued":"2026-12-26T03:39:58Z"}

@@ -1,0 +1,59 @@
+# The workflow lint (design 10.3, T92; plan L30): tools/ci/lint_workflows.py (known workflows and
+# triggers, no pull_request_target, actions pinned by full commit SHA, the catalog/timestamp and
+# release-mt environments and their secrets only in their jobs, no secrets in PR-side workflows, no
+# caches, timeouts), its tests, the risk-route coverage, and actionlint with shellcheck.
+# On a pull request the lint script comes from the base, so a PR cannot weaken the rules it is linted by.
+name: workflow-lint
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: workflow-lint # the name the branch rules ask for
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.14'
+      - run: pip install pyyaml==6.0.3
+      - name: Lint rules (from the base on a PR) and their tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          rules=tools/ci
+          if [ -n "${BASE_SHA:-}" ]; then
+            mkdir -p "$RUNNER_TEMP/rules"
+            for f in lint_workflows.py gamesci.py; do git show "$BASE_SHA:tools/ci/$f" > "$RUNNER_TEMP/rules/$f"; done
+            git show "$BASE_SHA:tools/risk-routes.json" > "$RUNNER_TEMP/risk-routes.json"
+            rules="$RUNNER_TEMP/rules"
+            python "$rules/gamesci.py" coverage --routes "$RUNNER_TEMP/risk-routes.json"
+          else
+            python tools/ci/gamesci.py coverage --routes tools/risk-routes.json
+            python -m unittest discover -s tools/ci/tests -v
+            python -m unittest discover -s tools/evidence/tests -v
+          fi
+          python "$rules/lint_workflows.py" .
+      - name: actionlint (release tarball pinned in tools/actionlint.lock, sha256 checked; shellcheck is on the runner)
+        run: |
+          set -euo pipefail
+          val() { sed -n "s/^$1=//p" tools/actionlint.lock | head -n 1; }
+          version=$(val version); sha=$(val sha256)
+          case "$version $sha" in *OWNER-TO-FILL*) echo "::error::tools/actionlint.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::tools/actionlint.lock: bad version or sha256"; exit 1; }
+          f="actionlint_${version}_linux_amd64.tar.gz"
+          curl -fsSL --proto '=https' --retry 3 -o "$RUNNER_TEMP/$f" "https://github.com/rhysd/actionlint/releases/download/v$version/$f"
+          echo "$sha  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color

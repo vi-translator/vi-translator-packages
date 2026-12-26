@@ -1,0 +1,45 @@
+{
+  "$id": "vtpkg:schema/speakers.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "all": {
+      "introduced_in": "1.0",
+      "items": {
+        "maxLength": 32,
+        "type": "string",
+        "x-text-policy": "§8.8"
+      },
+      "maxItems": 4096,
+      "type": "array"
+    },
+    "primary": {
+      "introduced_in": "1.0",
+      "items": {
+        "maxLength": 32,
+        "type": "string",
+        "x-text-policy": "§8.8"
+      },
+      "maxItems": 4096,
+      "type": "array"
+    },
+    "roles": {
+      "introduced_in": "1.0",
+      "items": {
+        "maxLength": 32,
+        "type": "string",
+        "x-text-policy": "§8.8"
+      },
+      "maxItems": 4096,
+      "type": "array"
+    }
+  },
+  "required": [
+    "all"
+  ],
+  "title": "VI Translator package file: speakers",
+  "type": "object"
+}

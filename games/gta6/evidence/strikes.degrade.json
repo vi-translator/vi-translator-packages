@@ -1,0 +1,35 @@
+{
+  "caveats": [
+    "Profiling ran on emulators (Phase 0 rule: no real devices); the reference-device runs of §6.6 are still to do.",
+    "The host was loaded while the tables were measured (int-corpus-notes: 72-91%; desktop table: a 24 h fuzz batch was running). Re-run on an idle host before filing.",
+    "8 frames (clip01 0-4 s) per table; the calibration table is to be published from a longer GTA set and the non-GTA set (q47 open).",
+    "OCR latency in every table is the host record pass's (ocr_source: host): no device OCR build yet, so the four classes show the same OCR numbers and ocr_throughput is not per device.",
+    "The safety factors are the proposed defaults; the owner sets them after R0.",
+    "The static check uses vt-budget's class params, which are PLACEHOLDER_R0 until the calibration table replaces them.",
+    "The cost report covers the subtitle binding only: screen_chat and the hub map read use heavy steps whose costs are PLACEHOLDER_R0 and core.recipes (L09) is not on this core ref."
+  ],
+  "core_use": {
+    "label_fps": 2,
+    "labelled_frames": 870,
+    "labels_sha256": "486ee31b1791e5b22a2f414ccc80203b5c66aec8bddfdd520a33e5d3fcb8268b",
+    "rank_among_pages": 1,
+    "speaker_frames": 26,
+    "subtitle_frames": 178,
+    "subtitle_share": 0.2046,
+    "why": "Subtitles are the most-labelled page of the corpus and the app's core use; a strike-off leaves dialogue untranslated for the rest of the session, so they must degrade (lowest priority first) instead."
+  },
+  "grant": "strikes.degrade",
+  "hard_stop_unchanged": "30 s at >=1.5x the class budget or 10 throttled windows still switch the instance off (§4.8.2)",
+  "kind": "vt-grant-evidence",
+  "package": "vt.gta6",
+  "profiling": {
+    "desktop": "budget.extended.desktop.json",
+    "low": "budget.extended.low.json",
+    "phone": "budget.extended.phone.json",
+    "tv": "budget.extended.tv.json"
+  },
+  "reader": "subtitles (subtitle_stack@1) and the speaker line on it",
+  "status": "draft: not calibration grade",
+  "v": 1,
+  "version": "1.0.0"
+}

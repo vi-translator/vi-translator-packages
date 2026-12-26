@@ -1,0 +1,90 @@
+# build: every push to the protected `staging` branch (design 10.3; plan L30).
+#
+# Reviewers merge pre-approved PRs into staging, which is staged, not live. This job builds every
+# game folder the push touched with the pinned vtpkg (twice, and the two builds must be identical:
+# publish rebuilds the same blobs from the merge), runs vtpkg check, and shows the Release PR summary
+# preview from main to staging. It names no environment, holds no secret, uses no cache, and
+# publishes nothing: blobs are built again by publish.yml from the owner's merge, never taken from
+# here.
+name: build
+
+on:
+  push:
+    branches: [staging]
+
+permissions: {}
+
+concurrency:
+  group: build-staging
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: vtpkg, as pinned on main (tools/vtpkg.lock, hash checked)
+        run: |
+          set -euo pipefail
+          git fetch -q --no-tags origin main
+          git show origin/main:tools/vtpkg.lock > "$RUNNER_TEMP/vtpkg.lock"
+          val() { sed -n "s/^$1=//p" "$RUNNER_TEMP/vtpkg.lock" | head -n 1; }
+          version=$(val version); url=$(val url); sha=$(val sha256)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::vtpkg.lock: bad version"; exit 1; }
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-linux" ] \
+            || { echo "::error::vtpkg.lock: url is not the vtpkg-v$version release of vi-translator-packages"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/vtpkg-bin/vtpkg"
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+
+      - name: Build the touched games twice; the builds must match
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$BEFORE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            mapfile -t games < <(git ls-tree -d --name-only HEAD games/ | sed 's#^games/##')
+          else
+            mapfile -t games < <(git diff --name-only --no-renames "$BEFORE" HEAD -- games | cut -d/ -f2 | sort -u)
+          fi
+          for g in "${games[@]}"; do
+            [ -d "games/$g" ] || continue
+            case "$g" in *~*) continue ;; esac
+            echo "::group::$g"
+            vtpkg check --review community/review-exceptions.json "games/$g"
+            vtpkg build "games/$g" --out "$RUNNER_TEMP/b1/$g"
+            vtpkg build "games/$g" --out "$RUNNER_TEMP/b2/$g"
+            diff -r "$RUNNER_TEMP/b1/$g" "$RUNNER_TEMP/b2/$g" > /dev/null || { echo "::error::games/$g does not build deterministically"; exit 1; }
+            echo "::endgroup::"
+          done
+
+      - name: Release summary preview (main -> staging)
+        run: |
+          set -euo pipefail
+          materialize() {
+            mkdir -p "$2"
+            git ls-tree -r -z --full-tree "$1" | while IFS= read -r -d '' line; do
+              path=${line#*$'\t'}
+              read -r _ type obj <<< "${line%%$'\t'*}"
+              mkdir -p "$2/$(dirname "$path")"
+              case "$type" in
+                blob) git cat-file blob "$obj" > "$2/$path" ;;
+                commit) printf 'submodule %s\n' "$obj" > "$2/$path" ;;
+              esac
+            done
+          }
+          materialize origin/main "$RUNNER_TEMP/base"
+          materialize HEAD "$RUNNER_TEMP/head"
+          vtpkg release-summary "$RUNNER_TEMP/base" "$RUNNER_TEMP/head" --profile games > "$RUNNER_TEMP/preview.md"
+          head -c 60000 "$RUNNER_TEMP/preview.md" >> "$GITHUB_STEP_SUMMARY"

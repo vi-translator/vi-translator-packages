@@ -1,0 +1,4 @@
+[{"type": "deletion", "ruleset_source_type": "Repository", "ruleset_source": "vi-translator/vi-translator-packages", "ruleset_id": 1},
+ {"type": "non_fast_forward", "ruleset_source_type": "Repository", "ruleset_source": "vi-translator/vi-translator-packages", "ruleset_id": 1},
+ {"type": "pull_request", "ruleset_id": 1, "parameters": {"required_approving_review_count": 0, "dismiss_stale_reviews_on_push": true, "require_code_owner_review": false, "require_last_push_approval": false, "required_review_thread_resolution": false, "allowed_merge_methods": ["merge"]}},
+ {"type": "required_status_checks", "ruleset_id": 1, "parameters": {"strict_required_status_checks_policy": true, "required_status_checks": [{"context": "check"}, {"context": "release-check"}, {"context": "workflow-lint"}]}}]

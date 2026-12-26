@@ -1,0 +1,116 @@
+# release-check: the required check on every PR into main (design 10.3, 10.4 step 3; plan L30).
+#
+# Recomputes the Release PR summary with the vtpkg pinned on main (the PR base, so a PR cannot pick
+# its own vtpkg) between the last signed source_commit and this PR's merge tree, with GitHub's record
+# of the PRs merged in that range, and passes only when the PR body ticks exactly the computed
+# flagged items and, if there are any, the body's last edit was made by the owner's numeric GitHub id
+# (catalog/owner-state.json on the base). The body must also name this head (`Release head:`, written
+# by release-pr): a push after the summary or the ticks fails here until release-pr writes a new
+# summary, which clears the ticks (T93, plan L37). `vtpkg publish` repeats all of it on the merge.
+#
+# pull_request only, never pull_request_target: no secrets, a read-only token, and nothing from the
+# PR is executed (its files are read as data by the pinned binary).
+name: release-check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  PUBLISHED: https://raw.githubusercontent.com/vi-translator/vi-translator-packages/published/v2
+  OWNER_STATE: catalog/owner-state.json
+
+jobs:
+  release-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: vtpkg, as pinned on the base (tools/vtpkg.lock, hash checked)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git show "$BASE_SHA:tools/vtpkg.lock" > "$RUNNER_TEMP/vtpkg.lock"
+          val() { sed -n "s/^$1=//p" "$RUNNER_TEMP/vtpkg.lock" | head -n 1; }
+          version=$(val version); url=$(val url); sha=$(val sha256)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::vtpkg.lock: bad version"; exit 1; }
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-linux" ] \
+            || { echo "::error::vtpkg.lock: url is not the vtpkg-v$version release of vi-translator-packages"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/vtpkg-bin/vtpkg"
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+
+      - name: Recompute the summary and check the ticks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          materialize() {
+            mkdir -p "$2"
+            git ls-tree -r -z --full-tree "$1" | while IFS= read -r -d '' line; do
+              path=${line#*$'\t'}
+              read -r _ type obj <<< "${line%%$'\t'*}"
+              mkdir -p "$2/$(dirname "$path")"
+              case "$type" in
+                blob) git cat-file blob "$obj" > "$2/$path" ;;
+                commit) printf 'submodule %s\n' "$obj" > "$2/$path" ;;
+              esac
+            done
+          }
+          prs_json() {
+            echo '[]' > "$1"; shift
+            for c in $(git rev-list --max-count=2000 "$@"); do
+              pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$c/pulls" --jq "[.[] | select(.merged_at != null and .merge_commit_sha == \"$c\")] | first | .number // empty")
+              [ -n "$pr" ] || continue
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" > "$RUNNER_TEMP/p.json"
+              gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews" | jq -s 'add // []' > "$RUNNER_TEMP/r.json"
+              jq --slurpfile p "$RUNNER_TEMP/p.json" --slurpfile r "$RUNNER_TEMP/r.json" --arg c "$c" \
+                '. + [{number: $p[0].number, author: $p[0].user.id, merged_by: $p[0].merged_by.id, merge_commit: $c,
+                       approvals: ([$r[0][] | select(.user.id != null)] | group_by(.user.id) | map(last) | map(select(.state == "APPROVED")) | map(.user.id))}]' \
+                "$PRS_OUT" > "$RUNNER_TEMP/prs.tmp" && mv "$RUNNER_TEMP/prs.tmp" "$PRS_OUT"
+            done
+          }
+          owner_id=$(git show "$BASE_SHA:$OWNER_STATE" | jq -er '.owner_github_id | numbers')
+          code=$(curl -sS --proto '=https' -o "$RUNNER_TEMP/index.json" -w '%{http_code}' "$PUBLISHED/index.json")
+          base_commit=""
+          case "$code" in
+            200) base_commit=$(jq -er '.source_commit | strings' "$RUNNER_TEMP/index.json")
+                 git cat-file -e "$base_commit^{commit}" || { echo "::error::source_commit $base_commit is not in this repo"; exit 1; } ;;
+            404) echo "::notice::nothing published yet: the summary covers the whole tree" ;;
+            *) echo "::error::cannot read the published index.json (HTTP $code)"; exit 1 ;;
+          esac
+          # GITHUB_SHA is the PR's test merge into main: the tree the owner's merge publishes.
+          mkdir -p "$RUNNER_TEMP/base"
+          [ -z "$base_commit" ] || materialize "$base_commit" "$RUNNER_TEMP/base"
+          materialize "$GITHUB_SHA" "$RUNNER_TEMP/head"
+          export PRS_OUT="$RUNNER_TEMP/prs.json"
+          if [ -n "$base_commit" ]; then prs_json "$PRS_OUT" "$HEAD_SHA" "$BASE_SHA" "^$base_commit"; else prs_json "$PRS_OUT" "$HEAD_SHA" "$BASE_SHA"; fi
+          vtpkg release-summary "$RUNNER_TEMP/base" "$RUNNER_TEMP/head" --profile games --prs "$PRS_OUT" --head "$HEAD_SHA" > "$RUNNER_TEMP/summary.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/body.md"
+          # shellcheck disable=SC2016 # GraphQL variables, not shell
+          q='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){lastEditedAt editor{... on User{databaseId}} author{... on User{databaseId}}}}}'
+          editor=$(gh api graphql -f query="$q" -f o="${GITHUB_REPOSITORY%/*}" -f r="${GITHUB_REPOSITORY#*/}" -F n="$PR" \
+                     --jq '.data.repository.pullRequest | if .lastEditedAt then (.editor.databaseId // 0) else (.author.databaseId // 0) end')
+          vtpkg release-check "$RUNNER_TEMP/summary.md" "$RUNNER_TEMP/body.md" --owner-id "$owner_id" --editor-id "$editor" | tee -a "$GITHUB_STEP_SUMMARY"

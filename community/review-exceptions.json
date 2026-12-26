@@ -1,0 +1,11 @@
+{
+ "kind": "review-exceptions",
+ "exceptions": [
+  {"folder": "gta6", "code": "glyph_alias", "sha256": "f7e7878b7f76fb73034bf09aad7011a84a73c8bd819c424de0f2ce0335efdd35", "at": "images/glyphs/ps5/glyphs.json#/glyphs/back", "reason": "GTA VI's own small drawing of this PS5 button (back), cut from the game: used only to find it on the screen, never shown.", "by": 1194488},
+  {"folder": "gta6", "code": "glyph_looks_like", "sha256": "bc5af59d69384e12534d353a2a77bc2708081bb228459e3d1cd918e5a92f0f2c", "at": "images/glyphs/ps5/glyphs.json#/glyphs/face_left", "reason": "GTA VI's own small drawing of this PS5 button (face_left), cut from the game: used only to find it on the screen, never shown.", "by": 1194488},
+  {"folder": "gta6", "code": "glyph_unlike", "sha256": "9cf92506f7fbd5ce9198893612f0470390f23eabeb2a447839ec158b593fe8c3", "at": "images/glyphs/ps5/glyphs.json#/glyphs/shoulder_l", "reason": "GTA VI's own small drawing of this PS5 button (shoulder_l), cut from the game: used only to find it on the screen, never shown.", "by": 1194488},
+  {"folder": "gta6", "code": "glyph_unlike", "sha256": "7954fe8b09c44584bc2ee3bdcb86ae57ae18bd5747d7e07d2e1bdd3510833be2", "at": "images/glyphs/ps5/glyphs.json#/glyphs/shoulder_r", "reason": "GTA VI's own small drawing of this PS5 button (shoulder_r), cut from the game: used only to find it on the screen, never shown.", "by": 1194488},
+  {"folder": "gta6", "code": "glyph_unlike", "sha256": "63aa814e0bfd5d37723faf6def00062be424c70eb961f3624d3dc456547a2371", "at": "images/glyphs/ps5/glyphs.json#/glyphs/stick_l", "reason": "GTA VI's own small drawing of this PS5 button (stick_l), cut from the game: used only to find it on the screen, never shown.", "by": 1194488},
+  {"folder": "gta6", "code": "glyph_unlike", "sha256": "9610eae772fc67c21fec4fc231d6fc75ae93656e1aecd0dd168729db5f9ccf4b", "at": "images/glyphs/ps5/glyphs.json#/glyphs/stick_r", "reason": "GTA VI's own small drawing of this PS5 button (stick_r), cut from the game: used only to find it on the screen, never shown.", "by": 1194488}
+ ]
+}

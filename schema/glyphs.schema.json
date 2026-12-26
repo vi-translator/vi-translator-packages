@@ -1,0 +1,38 @@
+{
+  "$id": "vtpkg:schema/glyphs.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "glyphs": {
+      "additionalProperties": {
+        "description": "Path",
+        "type": "string",
+        "x-checked-by": "vtpkg-validate"
+      },
+      "introduced_in": "1.0",
+      "maxProperties": 32,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]{1,24}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "platform": {
+      "enum": [
+        "ps5",
+        "xbox",
+        "pc"
+      ],
+      "introduced_in": "1.0"
+    }
+  },
+  "required": [
+    "platform",
+    "glyphs"
+  ],
+  "title": "VI Translator package file: glyphs",
+  "type": "object"
+}

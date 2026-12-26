@@ -1,0 +1,85 @@
+{
+  "detect": {
+    "find": {
+      "img": "inv_header",
+      "in": [
+        0.02,
+        0.02,
+        0.3,
+        0.1
+      ],
+      "min": 0.8,
+      "scales": [
+        1.0
+      ]
+    }
+  },
+  "follow": {
+    "mode": "menu",
+    "same": {
+      "rects": [
+        [
+          0.05,
+          0.15,
+          0.9,
+          0.7
+        ]
+      ]
+    }
+  },
+  "id": "inventory",
+  "kind": "takeover_menu",
+  "read": {
+    "slots": [
+      {
+        "id": "items",
+        "max_visible": 14,
+        "pitch": 0.05,
+        "reader": "scroll_list",
+        "rect": [
+          0.05,
+          0.15,
+          0.35,
+          0.7
+        ],
+        "role": "menu",
+        "scroll_sig": [
+          0.4,
+          0.15,
+          0.01,
+          0.7
+        ],
+        "selection": {
+          "near": "#f0c040",
+          "tol": 30
+        },
+        "translate": "ns:ui.items"
+      },
+      {
+        "follows": "items",
+        "reader": "detail_pane",
+        "rect": [
+          0.45,
+          0.15,
+          0.5,
+          0.5
+        ],
+        "role": "detail",
+        "translate": "lookup_then_mt"
+      },
+      {
+        "icons": "platform",
+        "reader": "buttons",
+        "rect": [
+          0.55,
+          0.92,
+          0.44,
+          0.06
+        ],
+        "role": "buttons"
+      }
+    ]
+  },
+  "switch": "menus",
+  "tier": "declarative"
+}

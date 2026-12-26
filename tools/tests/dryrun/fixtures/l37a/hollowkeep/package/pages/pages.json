@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "id": "reading",
+      "name": {
+        "en": "Reading"
+      },
+      "switches": [
+        "dialogue",
+        "menus"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "default": true,
+      "id": "dialogue",
+      "name": {
+        "en": "Dialogue"
+      }
+    },
+    {
+      "default": true,
+      "id": "menus",
+      "name": {
+        "en": "Menus"
+      }
+    }
+  ]
+}

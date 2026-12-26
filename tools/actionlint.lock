@@ -1,0 +1,5 @@
+# tools/actionlint.lock: the actionlint release workflow-lint.yml runs (design 10.3, T92).
+# The version (x.y.z) and the sha256 of actionlint_<version>_linux_amd64.tar.gz from that release's
+# checksums file. While either is OWNER-TO-FILL, workflow-lint.yml's actionlint step fails closed.
+version=1.7.12
+sha256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8

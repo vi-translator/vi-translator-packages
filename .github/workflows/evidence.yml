@@ -1,0 +1,140 @@
+# evidence: owner-triggered reproduction of grant evidence (design 10.3 step 5b; plan L30).
+#
+# workflow_dispatch only, by the owner (checked against catalog/owner-state.json on main). Fetches the
+# PR's head as data (no checkout of it, nothing from it executed), and re-runs the cost jobs with the
+# vtpkg pinned on main over every recipe of the packages whose `requests_grants` or `evidence/**` the
+# PR changes. Evidence made by tools/evidence/grant_evidence.py is rebuilt with main's copy of it
+# (recipes from main's tools/evidence/frozen/) and must be byte-identical; corpus-derived files need
+# the private labelled corpus and are listed as not reproduced (the owner runs those locally). The
+# reproduced numbers are attached to the run (artifact + step summary) next to what the author's
+# evidence files claim; the owner records the decision in grants-request.json. The
+# profiling re-run on the frozen corpus needs `vtpkg replay` (tier D evaluator, plan L32): until the
+# pinned vtpkg has it, that part is reported as not run. No secrets.
+name: evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Pull request number with the grant request'
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  OWNER_STATE: catalog/owner-state.json
+
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+          path: main
+      - name: Only the owner runs this
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          PR: ${{ inputs.pr }}
+        run: |
+          set -euo pipefail
+          [[ $PR =~ ^[0-9]{1,7}$ ]] || { echo "::error::pr must be a number"; exit 1; }
+          owner=$(jq -er '.owner_github_id | numbers' "main/$OWNER_STATE")
+          [ "$ACTOR_ID" = "$owner" ] || { echo "::error::evidence.yml is the owner's (actor $ACTOR_ID)"; exit 1; }
+      - name: vtpkg, as pinned on main (tools/vtpkg.lock, hash checked)
+        run: |
+          set -euo pipefail
+          val() { sed -n "s/^$1=//p" main/tools/vtpkg.lock | head -n 1; }
+          version=$(val version); url=$(val url); sha=$(val sha256)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-linux" ] \
+            || { echo "::error::vtpkg.lock: url is not the vtpkg-v$version release of vi-translator-packages"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/vtpkg-bin/vtpkg"
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+      - name: Reproduce the cost evidence from the PR's files (read as data)
+        env:
+          PR: ${{ inputs.pr }}
+        run: |
+          set -euo pipefail
+          cd main
+          git fetch -q --no-tags origin "refs/pull/$PR/head:refs/vt/pr"
+          base=$(git merge-base origin/main refs/vt/pr)
+          out="$RUNNER_TEMP/evidence"; mkdir -p "$out"
+          mapfile -t pkgs < <(git diff --name-only --no-renames "$base" refs/vt/pr \
+            | sed -nE 's#^(games/[^/]+)/(package/manifest\.json|evidence/.*)$#\1#p; s#^(libraries/[^/]+)/.*#\1#p' | sort -u)
+          [ "${#pkgs[@]}" -gt 0 ] || { echo "::notice::PR #$PR changes no grant request or evidence"; exit 0; }
+          for p in "${pkgs[@]}"; do
+            d="$RUNNER_TEMP/tree/$p"; mkdir -p "$d"
+            git archive --format=tar refs/vt/pr "$p" | tar -x -C "$RUNNER_TEMP/tree" --no-same-owner --no-same-permissions
+            {
+              echo "## $p"
+              if [ -f "$d/package/manifest.json" ]; then echo "requests_grants: $(jq -c '.requests_grants // []' "$d/package/manifest.json")"; fi
+              for r in "$d"/package/recipes/*.json "$d"/recipes/*.json; do
+                [ -f "$r" ] || continue
+                echo "### $(basename "$r")"
+                echo '```text'
+                vtpkg cost-report "$r" || echo "(cost-report refused this recipe)"
+                echo '```'
+              done
+              if vtpkg replay --help 2>&1 | grep -q -- '--profile'; then
+                vtpkg replay "$d/package" --profile --corpus main/community/negative-corpus
+              else
+                echo "profiling on the frozen corpus: not run (the pinned vtpkg replay checks test frames but has no --profile mode yet, plan L32)"
+              fi
+              echo "author's evidence files:"
+              find "$d/evidence" -type f -name '*.json' 2>/dev/null | sed "s#^$RUNNER_TEMP/tree/##" || true
+            } >> "$out/report.md"
+          done
+          cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Reproduce generated grant evidence (main's tools/evidence/grant_evidence.py; the PR's files read as data)
+        run: |
+          set -euo pipefail
+          tree="$RUNNER_TEMP/tree"; out="$RUNNER_TEMP/evidence"; mkdir -p "$out"; : > "$out/generated.md"
+          bad=0
+          for inp in "$tree"/games/*/evidence/inputs.json "$tree"/libraries/*/evidence/inputs.json; do
+            [ -f "$inp" ] || continue
+            ev=$(dirname "$inp"); d=$(dirname "$ev"); rel=${d#"$tree"/}
+            if ! jq -e '.kind == "vt-grant-evidence-inputs" and .v == 1 and .generator == "tools/evidence/grant_evidence.py"' "$inp" > /dev/null; then
+              echo "## $rel: evidence not made by tools/evidence/grant_evidence.py; only the cost reports above are reproduced" >> "$out/generated.md"
+              continue
+            fi
+            rsha=$(jq -er '.recipe.sha256 | strings' "$inp"); pkg=$(jq -er '.package | strings' "$inp")
+            ver=$(jq -er '.version | strings' "$inp"); ref=$(jq -er '.core_ref | strings' "$inp")
+            [[ $rsha =~ ^[0-9a-f]{64}$ && $pkg =~ ^[a-z0-9][a-z0-9_.-]{0,95}$ && $ver =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $ref =~ ^[A-Za-z0-9._/@-]{1,80}$ ]]               || { echo "::error::$rel/evidence/inputs.json: bad recipe sha256, package, version or core_ref"; bad=1; continue; }
+            # the recipe comes from main's frozen inputs, never from the PR
+            recipe=""
+            for r in main/tools/evidence/frozen/recipes/*.json; do
+              [ "$(sha256sum "$r" | cut -d' ' -f1)" = "$rsha" ] && recipe=$r
+            done
+            [ -n "$recipe" ] || { echo "::error::$rel: recipe $rsha is not frozen on main (tools/evidence/frozen/recipes)"; bad=1; continue; }
+            args=(--vtpkg "$(command -v vtpkg)" --recipe "$recipe" --core-ref "$ref" --package "$pkg" --version "$ver" --out "$ev")
+            for c in desktop phone tv low; do args+=(--table "$c=$ev/profiling/$c.table.json"); done
+            [ ! -f "$d/package/grants-request.json" ] || args+=(--grants-request "$d/package/grants-request.json")
+            [ ! -f "$d/package/manifest.json" ] || args+=(--package-dir "$d/package")
+            {
+              echo "## $rel: reproduced by main's tools/evidence/grant_evidence.py with the pinned vtpkg"
+              echo '```text'
+              if ! python3 -I main/tools/evidence/grant_evidence.py check "${args[@]}" 2>&1; then echo "NOT REPRODUCED"; touch "$out/.bad"; fi
+              echo '```'
+              echo "Profiling tables are the author's measurements, taken as given: the re-run on the frozen corpus needs vtpkg replay (plan L32)."
+            } >> "$out/generated.md"
+          done
+          cat "$out/generated.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$out/.bad" ]; then rm -f "$out/.bad"; bad=1; fi
+          [ "$bad" = 0 ] || { echo "::error::grant evidence not reproduced (see the step summary)"; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidence-${{ inputs.pr }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30

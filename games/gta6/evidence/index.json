@@ -1,0 +1,26 @@
+{
+  "files": {
+    "budget.extended.desktop.json": "b0363f42a0e3057703da432f288bbf9021cc899411b670d04483d63f2db7ee1b",
+    "budget.extended.low.json": "2168cc30809eb0e6af2fb8d9956b2e7fe0fdfdd964ae57c0d3fd0919dd46d70c",
+    "budget.extended.phone.json": "37f9839cac36fb6c6ba902516e9abb00eaa700b7ef326f7aecdb02db6dcc98eb",
+    "budget.extended.tv.json": "885b219c2ba80b65ca35e3be67ba96173e198eeb9c1a260611ec6686b7ea9f88",
+    "cost/subtitle_stack.memo-1000ms.json": "648f792c428486c720f55992805b4b578957bc75841f412e15ceb53cbcb9f3e6",
+    "cost/subtitle_stack.memo-1200ms.json": "e95b4f8abdfc0eb9abcf6d6909b1af3a303185c715e70decb60f7d693f1b5530",
+    "cost/subtitle_stack.memo-1500ms.json": "70db0ab53aa2cff0775c9e1ed8f99be46cdfabc7dc2e8dea562edb6865f9f635",
+    "cost/subtitle_stack.memo-2000ms.json": "f71c94e33cdda2a9485baeaa59750d871560ac203d775805fedbcc0e21c34e8b",
+    "cost/subtitle_stack.memo-2500ms.json": "5b40bc83ba1cd0047e87d2c940f396fbd1d6e4d367d7ac5dd6a77da6c8f049eb",
+    "cost/subtitle_stack.memo-3000ms.json": "495aceda306e96513d76b271a576fb1caccf73cf35c88687c03722b1fd7ff362",
+    "cost/subtitle_stack.memo-4000ms.json": "5bd04cd4f48867effa9c982688d0e27e2e54599081c1da172fe176ae50c0925e",
+    "cost/subtitle_stack.memo-floor.json": "3168b1121cece5456302f4e960f875df24b573cb255c4d9ed2f8e8ca480434c8",
+    "inputs.json": "6d2634670b84456d2d0fd295c6df921c2d0ee4f890bfa7267e37e6dbe1ba67b1",
+    "profiling/desktop.table.json": "c47147887f8970096aa63f61de5ac9d252dc177c1568bc6c3b41aa22d10c30d5",
+    "profiling/low.table.json": "48ddcae85d3cf4bbaa7299a99acf65371b290d19f78e8902640b4b96adbd522e",
+    "profiling/phone.table.json": "0544796a9261139560ed7f152ecbd40cd98730eaa43420ba3a518f79e3a53474",
+    "profiling/tv.table.json": "4daf9e987f3e8dcb9a2a3ac5d03fda63a4b49290e4e84b239b18f5ff16af9cb3",
+    "strikes.degrade.json": "9725231d2ad9265c5897a01975ef47fa257d1a99bd38779665875b719e70a717"
+  },
+  "kind": "vt-grant-evidence-index",
+  "package": "vt.gta6",
+  "v": 1,
+  "version": "1.0.0"
+}

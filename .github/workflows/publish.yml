@@ -1,0 +1,379 @@
+# publish: signs and publishes /v2 from this repo (design 8.2, 8.3, 8.7, 10.4; plan L30).
+#
+# The sources are on `main`; the signed files go to this repository's own branch `published`, which GitHub
+# Pages serves at https://packages.vitranslator.app, and the record of what was signed to `v2-log`. Until the
+# `catalog` / `timestamp` environments hold their keys, every run stops before it signs anything.
+#
+# - `sign` runs only on a push to main, which only the owner's merge of a Release PR makes, in the
+#   `catalog` environment (deployment branch: main). It runs `vtpkg publish <merge-sha>` from the
+#   release pinned by tools/vtpkg.lock on main **before** the merge (hash checked): the binary checks
+#   that the merge is the owner's merge of a Release PR whose head passed release-check, recomputes
+#   the release from the repository read as data (never the PR text, artifacts or caches; only the
+#   owner's ticks), refuses ticks that differ, owner-state or grant changes not from the owner's own
+#   PRs, and dropped revocations; gates `reviewed` on listed reviewers; builds every blob and the
+#   index. The CATALOG key then signs the index, which is appended to v2-log with the roots and
+#   details; blobs go with it to `published` (or to the blob host); v2-log, then `published`, are
+#   pushed with the job's own token, which no other step before them is given to write with.
+# - `timestamp` runs after `sign` and every 12 h, in the `timestamp` environment, and never sees the
+#   CATALOG secret.
+# - Neither job builds, imports or runs anything from this repo (no cargo, Python, npm or repo-local
+#   actions, no checkout of a PR): git, jq, curl and the pinned vtpkg only. No workflow_dispatch.
+name: publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 */12 * * *'
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ github.event_name }}
+  cancel-in-progress: false
+
+env:
+  REMOTE: https://github.com/vi-translator/vi-translator-packages.git
+  OWNER_STATE: catalog/owner-state.json
+
+jobs:
+  sign:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: catalog
+    permissions:
+      contents: write # the branches `published` and `v2-log`, and the blob releases
+      pages: write # asks GitHub Pages to serve what was pushed
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: repo
+
+      - name: vtpkg, as pinned on main before this merge (tools/vtpkg.lock, hash checked)
+        run: |
+          set -euo pipefail
+          git -C repo show "$GITHUB_SHA^1:tools/vtpkg.lock" > "$RUNNER_TEMP/vtpkg.lock"
+          val() { sed -n "s/^$1=//p" "$RUNNER_TEMP/vtpkg.lock" | head -n 1; }
+          version=$(val version); url=$(val url); sha=$(val sha256)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::vtpkg.lock: bad version"; exit 1; }
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-linux" ] \
+            || { echo "::error::vtpkg.lock: url is not the vtpkg-v$version release of vi-translator-packages"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/vtpkg-bin/vtpkg"
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+          { echo "VTPKG_VERSION=$version"; echo "VTPKG_SHA256=$sha"; } >> "$GITHUB_ENV"
+
+      - name: Current published and v2-log
+        run: |
+          set -euo pipefail
+          for b in published v2-log; do
+            dir="$RUNNER_TEMP/$b"
+            if git ls-remote --exit-code --heads "$REMOTE" "$b" > /dev/null; then
+              git clone -q --depth 1 --branch "$b" "$REMOTE" "$dir"
+            else
+              rc=$?
+              [ "$rc" -eq 2 ] || { echo "::error::cannot read $GITHUB_REPOSITORY"; exit 1; }
+              echo "::notice::$b does not exist yet; it starts with this publish"
+              git init -q -b "$b" "$dir"
+              git -C "$dir" remote add origin "$REMOTE"
+            fi
+          done
+
+      - name: GitHub's record of the merge (API data, never the PR's files)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR_ID: ${{ github.actor_id }}
+        run: |
+          set -euo pipefail
+          cd repo
+          owner_id=$(git show "$GITHUB_SHA^1:$OWNER_STATE" | jq -er '.owner_github_id | numbers')
+          [ "$ACTOR_ID" = "$owner_id" ] || { echo "::error::the push to main was not made by the owner"; exit 1; }
+          [ "$(git rev-list --parents -n 1 "$GITHUB_SHA" | wc -w)" -eq 3 ] || { echo "::error::$GITHUB_SHA is not a merge commit"; exit 1; }
+          head_sha=$(git rev-parse "$GITHUB_SHA^2")
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+                 --jq "[.[] | select(.merge_commit_sha == \"$GITHUB_SHA\" and .base.ref == \"main\") | .number] | first // empty")
+          [ -n "$pr" ] || { echo "::error::no pull request was merged as $GITHUB_SHA"; exit 1; }
+          in="$RUNNER_TEMP/in"; mkdir -p "$in"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" > "$in/pr.json"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$head_sha/check-runs?check_name=release-check" > "$in/checks.json"
+          # shellcheck disable=SC2016 # GraphQL variables, not shell
+          q='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){lastEditedAt editor{... on User{databaseId}} author{... on User{databaseId}}}}}'
+          gh api graphql -f query="$q" -f o="${GITHUB_REPOSITORY%/*}" -f r="${GITHUB_REPOSITORY#*/}" -F n="$pr" \
+            --jq '.data.repository.pullRequest | if .lastEditedAt then (.editor.databaseId // 0) else (.author.databaseId // 0) end' > "$in/editor"
+          base_commit=""
+          [ ! -f "$RUNNER_TEMP/published/v2/index.json" ] || base_commit=$(jq -er '.source_commit | strings' "$RUNNER_TEMP/published/v2/index.json")
+          echo '[]' > "$in/prs.json"
+          range=("$GITHUB_SHA^2" "$GITHUB_SHA^1"); [ -z "$base_commit" ] || range+=("^$base_commit")
+          for c in $(git rev-list --max-count=2000 "${range[@]}"); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/commits/$c/pulls" --jq "[.[] | select(.merged_at != null and .merge_commit_sha == \"$c\")] | first | .number // empty")
+            [ -n "$n" ] || continue
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$n" > "$RUNNER_TEMP/p.json"
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$n/reviews" | jq -s 'add // []' > "$RUNNER_TEMP/r.json"
+            jq --slurpfile p "$RUNNER_TEMP/p.json" --slurpfile r "$RUNNER_TEMP/r.json" --arg c "$c" \
+              '. + [{number: $p[0].number, author: $p[0].user.id, merged_by: $p[0].merged_by.id, merge_commit: $c,
+                     approvals: ([$r[0][] | select(.user.id != null)] | group_by(.user.id) | map(last) | map(select(.state == "APPROVED")) | map(.user.id))}]' \
+              "$in/prs.json" > "$RUNNER_TEMP/prs.tmp" && mv "$RUNNER_TEMP/prs.tmp" "$in/prs.json"
+          done
+          fp=$(git show "$GITHUB_SHA^1:$OWNER_STATE" | jq -er '.root_fingerprint | strings')
+          [ "$fp" != "OWNER-TO-FILL" ] || { echo "::error::root_fingerprint is not filled in yet (owner step, root ceremony)"; exit 1; }
+          echo "PIN=$fp" >> "$GITHUB_ENV"
+
+      - name: vtpkg publish (verify the merge, recompute the release, build every blob and the index; no key)
+        run: |
+          set -euo pipefail
+          in="$RUNNER_TEMP/in"
+          prev=()
+          if [ -f "$RUNNER_TEMP/published/v2/index.json" ]; then
+            # the previous release's details (published) and full language packs (published, else the blob host),
+            # each checked by vtpkg against the previous index's pins: pack versions and carried statuses
+            pb="$RUNNER_TEMP/prev-blobs"; mkdir -p "$pb"
+            mapfile -t read_urls < <(git -C repo show "$GITHUB_SHA^1:$OWNER_STATE" \
+              | jq -r '[.blobs.read_url // .blobs.upload_url] + (.blobs.mirrors // []) | .[] | strings | select(test("^https?://"))')
+            for h in $(jq -r '.games[] | .detail | ltrimstr("sha256:")' "$RUNNER_TEMP/published/v2/index.json"); do
+              cp "$RUNNER_TEMP/published/v2/blob/$h" "$pb/"
+              for f in $(jq -r '.langs // {} | .[] | .full.h' "$pb/$h"); do
+                if [ -f "$RUNNER_TEMP/published/v2/blob/$f" ]; then cp "$RUNNER_TEMP/published/v2/blob/$f" "$pb/"
+                else
+                  for u in "${read_urls[@]}"; do
+                    ! curl -fsSL --proto '=https,http' --retry 3 --max-time 600 -o "$pb/$f" "$u$f" || break
+                  done
+                fi
+              done
+            done
+            prev=(--prev-index "$RUNNER_TEMP/published/v2/index.json" --prev-blobs "$pb")
+          fi
+          vtpkg publish "$GITHUB_SHA" --repo repo --pr "$in/pr.json" --checks "$in/checks.json" --editor "$(cat "$in/editor")" \
+            --prs "$in/prs.json" --pin "$PIN" "${prev[@]}" --vtpkg-version "$VTPKG_VERSION" --vtpkg-sha256 "$VTPKG_SHA256" \
+            --out "$RUNNER_TEMP/pub" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Sign the index (CATALOG key); log the roots, details and index in v2-log
+        env:
+          CATALOG_KEY: ${{ secrets.CATALOG_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$CATALOG_KEY" ] || { echo "::error::CATALOG_KEY is not set in the catalog environment (owner step)"; exit 1; }
+          log="$RUNNER_TEMP/v2-log"
+          head="$RUNNER_TEMP/pub/work/head"
+          v=1
+          while [ -f "$head/catalog/root/$v.json" ]; do
+            vtpkg log append-root --body "$head/catalog/root/$v.json" --log "v2-log:$log"
+            v=$((v + 1))
+          done
+          vtpkg index sign --body "$RUNNER_TEMP/pub/v2/index.json" --blobs "$RUNNER_TEMP/pub/catalog/blob" --key-env CATALOG_KEY --log "v2-log:$log"
+          vtpkg log verify --dir "$log"
+          echo "LATEST_ROOT=$((v - 1))" >> "$GITHUB_ENV"
+
+      - name: Upload the blobs to the blob host
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # (only for a blob host of another kind than this repository)
+          BLOB_UPLOAD_TOKEN: ${{ secrets.BLOB_UPLOAD_TOKEN }}
+        run: |
+          set -euo pipefail
+          st="$RUNNER_TEMP/pub/work/head/$OWNER_STATE"
+          blobs="$RUNNER_TEMP/pub/catalog/blob"
+          url=$(jq -r '.blobs.upload_url // "OWNER-TO-FILL"' "$st")
+          if [ "$url" = OWNER-TO-FILL ]; then
+            echo "::error::blobs.upload_url is not filled in yet (owner step)"; exit 1
+          fi
+          if [ "$url" = published-branch ]; then
+            # GitHub Pages serves about 1 GB: when this gets near, switch to "github-release"
+            echo "::notice::every blob goes to the branch published"
+            echo "BLOBS_IN_PAGES=true" >> "$GITHUB_ENV"; exit 0
+          fi
+          if [ "$url" = github-release ]; then
+            # the files of this repo's own releases `v2-blobs-<n>`: `blobs.mirrors` names each release's download
+            # address (the apps read them there), new blobs go to the last one, at most 1000 files in each
+            base="https://github.com/$GITHUB_REPOSITORY/releases/download/"
+            tags=()
+            while IFS= read -r m; do
+              [[ $m == "$base"* ]] || continue
+              t=${m#"$base"}; t=${t%/}
+              [[ $t =~ ^v2-blobs-[1-9][0-9]*$ ]] || { echo "::error::blobs.mirrors: $m is not a v2-blobs-<n> release"; exit 1; }
+              tags+=("$t")
+            done < <(jq -r '(.blobs.mirrors // [])[]' "$st")
+            [ "${#tags[@]}" -gt 0 ] || { echo "::error::blobs.mirrors names no v2-blobs-<n> release of $GITHUB_REPOSITORY"; exit 1; }
+            last=${tags[-1]}
+            gh release view "$last" --json tagName > /dev/null 2>&1 \
+              || gh release create "$last" --target "$GITHUB_SHA" --prerelease --latest=false --title "$last" \
+                   --notes "Files of the signed catalog, named by their SHA-256. The apps download them; nothing to install here."
+            # a file counts when GitHub's own hash of it is its name
+            files() { # <tag> <all|whole>
+              local id; id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$1" --jq .id) || return 1
+              gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" \
+                --jq ".[] | select(\"$2\" == \"all\" or .digest == \"sha256:\" + .name) | .name"
+            }
+            there="$RUNNER_TEMP/blobs-there"; : > "$there"
+            for t in "${tags[@]}"; do files "$t" whole >> "$there"; done
+            new=()
+            for f in "$blobs"/*; do grep -qxF "$(basename "$f")" "$there" || new+=("$f"); done
+            held=$(files "$last" all | wc -l)
+            [ $((held + ${#new[@]})) -le 1000 ] \
+              || { echo "::error::$last holds $held files and ${#new[@]} are new, over GitHub's 1000: add the next v2-blobs-<n> to blobs.mirrors"; exit 1; }
+            for ((i = 0; i < ${#new[@]}; i += 50)); do gh release upload "$last" "${new[@]:i:50}" --clobber; done
+            for f in "${new[@]}"; do
+              h=$(basename "$f")
+              got=$(curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --max-time 600 "$base$last/$h" | sha256sum | cut -d' ' -f1 || true)
+              [ "$got" = "$h" ] || { echo "::error::blob $h: the release does not serve it after the upload"; exit 1; }
+            done
+            n=$(find "$blobs" -type f | wc -l)
+            echo "::notice::$n blob(s) in the releases, ${#new[@]} uploaded now to $last"; exit 0
+          fi
+          read_url=$(jq -r '.blobs.read_url // .blobs.upload_url' "$st")
+          for u in "$url" "$read_url"; do
+            [[ $u =~ ^https://[^?#[:space:]]+/$ || $u =~ ^http://127\.0\.0\.1:[0-9]+/([^?#[:space:]]*/)?$ ]] \
+              || { echo "::error::blob host URL $u: https (or a loopback test server) ending in /"; exit 1; }
+          done
+          [ -n "$BLOB_UPLOAD_TOKEN" ] || { echo "::error::BLOB_UPLOAD_TOKEN is not set in the catalog environment (owner step)"; exit 1; }
+          hdr="$RUNNER_TEMP/blob-auth"
+          (umask 077; printf 'Authorization: Bearer %s\n' "$BLOB_UPLOAD_TOKEN" > "$hdr")
+          served() { curl -fsS --proto '=https,http' --retry 3 --max-time 300 "$read_url$1" 2>/dev/null | sha256sum | cut -d' ' -f1 || true; }
+          n=0; up=0
+          for f in "$blobs"/*; do
+            h=$(basename "$f")
+            n=$((n + 1))
+            [ "$(served "$h")" != "$h" ] || continue
+            curl -fsS --proto '=https,http' --retry 3 --max-time 600 -X PUT -H @"$hdr" -H 'Content-Type: application/octet-stream' \
+              --data-binary @"$f" -o /dev/null "$url$h"
+            [ "$(served "$h")" = "$h" ] || { rm -f "$hdr"; echo "::error::blob $h: the host does not serve it after the upload"; exit 1; }
+            up=$((up + 1))
+          done
+          rm -f "$hdr"
+          echo "::notice::$n blob(s) on the blob host, $up uploaded now"
+
+      - name: Push v2-log, then published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # the job's token, given to git through its environment only (never on a command line or in a file)
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0); echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=3
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          export GIT_CONFIG_KEY_1=user.name GIT_CONFIG_VALUE_1=vi-translator-publish
+          export GIT_CONFIG_KEY_2=user.email GIT_CONFIG_VALUE_2=publish@vitranslator.app
+          log="$RUNNER_TEMP/v2-log"
+          git -C "$log" add -A
+          git -C "$log" commit -q -m "release $GITHUB_SHA"
+          git -C "$log" push -q origin HEAD:refs/heads/v2-log
+          data="$RUNNER_TEMP/published"
+          pub="$RUNNER_TEMP/pub"
+          mkdir -p "$data/v2/root" "$data/v2/blob"
+          for v in $(seq 1 "$LATEST_ROOT"); do
+            cp "$pub/work/head/catalog/root/$v.json" "$pub/work/head/catalog/root/$v.json.sig" "$data/v2/root/"
+          done
+          cp "$pub/v2/index.json" "$pub/v2/index.json.sig" "$data/v2/"
+          if [ "${BLOBS_IN_PAGES:-false}" = true ]; then
+            cp "$pub"/catalog/blob/* "$data/v2/blob/"
+          else
+            for g in "$pub"/catalog/games/*.json; do
+              h=$(jq -er '.detail | strings | ltrimstr("sha256:")' "$g")
+              cp "$pub/catalog/blob/$h" "$data/v2/blob/"
+            done
+          fi
+          git -C "$data" add -A
+          if git -C "$data" diff --cached --quiet; then
+            echo "::error::nothing to publish"; exit 1
+          fi
+          git -C "$data" commit -q -m "/v2 from $GITHUB_SHA"
+          git -C "$data" push -q origin HEAD:refs/heads/published
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" > /dev/null || echo "::warning::GitHub Pages was not asked to build; check that it serves the new files"
+          echo "::notice::published /v2 for $GITHUB_SHA (the timestamp job signs the new index next)"
+
+  timestamp:
+    needs: sign
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || needs.sign.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: timestamp
+    permissions:
+      contents: write # the branches `published` and `v2-log`
+      pages: write
+    steps:
+      - name: Is there an index to timestamp?
+        id: index
+        run: |
+          set -euo pipefail
+          if ! git ls-remote --exit-code --heads "$REMOTE" published > /dev/null; then
+            echo "::notice::no published yet: nothing to timestamp"; echo "present=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git clone -q --depth 1 --branch published "$REMOTE" "$RUNNER_TEMP/published"
+          if [ ! -f "$RUNNER_TEMP/published/v2/index.json" ]; then
+            echo "::notice::no /v2/index.json yet: nothing to timestamp"; echo "present=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git clone -q --depth 1 --branch v2-log "$REMOTE" "$RUNNER_TEMP/v2-log"
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      - if: steps.index.outputs.present == 'true'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: repo
+          persist-credentials: false
+
+      - name: vtpkg, as pinned on main (tools/vtpkg.lock, hash checked)
+        if: steps.index.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          cp repo/tools/vtpkg.lock "$RUNNER_TEMP/vtpkg.lock"
+          val() { sed -n "s/^$1=//p" "$RUNNER_TEMP/vtpkg.lock" | head -n 1; }
+          version=$(val version); url=$(val url); sha=$(val sha256)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::vtpkg.lock: bad version"; exit 1; }
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-linux" ] \
+            || { echo "::error::vtpkg.lock: url is not the vtpkg-v$version release of vi-translator-packages"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/vtpkg-bin/vtpkg"
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+
+      - name: Sign timestamp.json (TIMESTAMP key) with its v2-log proof, and log it
+        if: steps.index.outputs.present == 'true'
+        env:
+          TIMESTAMP_KEY: ${{ secrets.TIMESTAMP_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$TIMESTAMP_KEY" ] || { echo "::error::TIMESTAMP_KEY is not set in the timestamp environment (owner step)"; exit 1; }
+          fp=$(jq -er '.root_fingerprint | strings' "repo/$OWNER_STATE")
+          [ "$fp" != "OWNER-TO-FILL" ] || { echo "::error::root_fingerprint is not filled in yet (owner step)"; exit 1; }
+          data="$RUNNER_TEMP/published"
+          log="$RUNNER_TEMP/v2-log"
+          vtpkg timestamp sign --index "$data/v2/index.json" --log "$log" --key-env TIMESTAMP_KEY --hours 48 \
+            --prev "$data/v2/timestamp.json" --out "$data/v2/timestamp.json"
+          vtpkg log verify --dir "$log"
+          vtpkg verify catalog --pin "$fp" --dir "$data/v2" --log "$log" --skip-blobs true
+
+      - name: Push v2-log, then published
+        if: steps.index.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # the job's token, given to git through its environment only (never on a command line or in a file)
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0); echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=3
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          export GIT_CONFIG_KEY_1=user.name GIT_CONFIG_VALUE_1=vi-translator-publish
+          export GIT_CONFIG_KEY_2=user.email GIT_CONFIG_VALUE_2=publish@vitranslator.app
+          log="$RUNNER_TEMP/v2-log"
+          git -C "$log" add -A
+          git -C "$log" commit -q -m "timestamp"
+          git -C "$log" push -q origin HEAD:refs/heads/v2-log
+          data="$RUNNER_TEMP/published"
+          git -C "$data" add -A
+          git -C "$data" commit -q -m "timestamp.json"
+          git -C "$data" push -q origin HEAD:refs/heads/published
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" > /dev/null || echo "::warning::GitHub Pages was not asked to build; check that it serves the new files"
+          echo "::notice::timestamped /v2/index.json seq $(jq -r .seq "$data/v2/index.json")"

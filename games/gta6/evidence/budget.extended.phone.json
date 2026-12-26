@@ -1,0 +1,293 @@
+{
+  "caveats": [
+    "Profiling ran on emulators (Phase 0 rule: no real devices); the reference-device runs of §6.6 are still to do.",
+    "The host was loaded while the tables were measured (int-corpus-notes: 72-91%; desktop table: a 24 h fuzz batch was running). Re-run on an idle host before filing.",
+    "8 frames (clip01 0-4 s) per table; the calibration table is to be published from a longer GTA set and the non-GTA set (q47 open).",
+    "OCR latency in every table is the host record pass's (ocr_source: host): no device OCR build yet, so the four classes show the same OCR numbers and ocr_throughput is not per device.",
+    "The safety factors are the proposed defaults; the owner sets them after R0.",
+    "The static check uses vt-budget's class params, which are PLACEHOLDER_R0 until the calibration table replaces them.",
+    "The cost report covers the subtitle binding only: screen_chat and the hub map read use heavy steps whose costs are PLACEHOLDER_R0 and core.recipes (L09) is not on this core ref."
+  ],
+  "cost_report": {
+    "as_written": "cost/subtitle_stack.memo-floor.json",
+    "sweep": [
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 52, limit: 7 } on the phone class (extended)"
+        ],
+        "memo_min_interval_ms": "floor",
+        "per_second": {
+          "ocr": 52,
+          "u": 27459
+        },
+        "report": "cost/subtitle_stack.memo-floor.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 13, limit: 7 } on the phone class (extended)"
+        ],
+        "memo_min_interval_ms": 1000,
+        "per_second": {
+          "ocr": 13,
+          "u": 6876
+        },
+        "report": "cost/subtitle_stack.memo-1000ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 11, limit: 7 } on the phone class (extended)"
+        ],
+        "memo_min_interval_ms": 1200,
+        "per_second": {
+          "ocr": 11,
+          "u": 5733
+        },
+        "report": "cost/subtitle_stack.memo-1200ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 9, limit: 7 } on the phone class (extended)"
+        ],
+        "memo_min_interval_ms": 1500,
+        "per_second": {
+          "ocr": 9,
+          "u": 4589
+        },
+        "report": "cost/subtitle_stack.memo-1500ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": true,
+        "extended_violations": [],
+        "memo_min_interval_ms": 2000,
+        "per_second": {
+          "ocr": 7,
+          "u": 3446
+        },
+        "report": "cost/subtitle_stack.memo-2000ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": true,
+        "extended_violations": [],
+        "memo_min_interval_ms": 2500,
+        "per_second": {
+          "ocr": 6,
+          "u": 2760
+        },
+        "report": "cost/subtitle_stack.memo-2500ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": true,
+        "extended_violations": [],
+        "memo_min_interval_ms": 3000,
+        "per_second": {
+          "ocr": 5,
+          "u": 2302
+        },
+        "report": "cost/subtitle_stack.memo-3000ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": true,
+        "extended_violations": [],
+        "memo_min_interval_ms": 4000,
+        "per_second": {
+          "ocr": 4,
+          "u": 1731
+        },
+        "report": "cost/subtitle_stack.memo-4000ms.json",
+        "standard_fits": false
+      }
+    ]
+  },
+  "device_class": "phone",
+  "grant": "budget.extended:phone",
+  "instance": "subtitles (subtitle_stack@1: 1 rows read + 4 bands x 3 passes)",
+  "kind": "vt-grant-evidence",
+  "need": {
+    "extended_fits_from_memo_ms": 2000,
+    "extended_frame_firing_limit_ocr": 16,
+    "frame_firing_ocr": 13,
+    "standard_fits_at_any_spacing": false,
+    "standard_frame_firing_limit_ocr": 4,
+    "standard_violations_as_written": [
+      "TotalOcr { load: 52, limit: 6 } on the phone class (standard)",
+      "Firing { kind: Frame, u: 6864, ocr: 13, limit_u: 4000, limit_ocr: 4 } on the phone class (standard)",
+      "StatePackage { bytes: 2176128, limit: 1048576 } on the phone class (standard)"
+    ],
+    "worst_firing_sequential_ocr_ms": {
+      "<=1M": {
+        "p50_ms": 3120.4,
+        "p95_ms": 9059.0
+      },
+      "<=256k": {
+        "p50_ms": 2558.1,
+        "p95_ms": 6151.0
+      }
+    }
+  },
+  "package": "vt.gta6",
+  "profiling": {
+    "summary": {
+      "core_ref": "0.1.0",
+      "device_class": "android-mid",
+      "emulator_profile": "android-api34-mid",
+      "factors": {
+        "memory": 1.5,
+        "mt": 1.25,
+        "note": "proposed defaults; the owner sets them after R0",
+        "ocr_latency": 3.0,
+        "time": 3.0
+      },
+      "frames": 8,
+      "measured_at": "2026-12-10T04:53:33Z",
+      "memory_cap_mb": 150.908,
+      "memory_peak_mb_measured": 100.605,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "ocr_source": "host record pass (no Android PaddleOCR build yet)",
+      "ocr_throughput": {
+        "<=1M": {
+          "ocr_per_s_at_p50": 4.166,
+          "ocr_per_s_at_p95": 1.435,
+          "ocr_per_s_at_p95_with_factor": 0.478
+        },
+        "<=256k": {
+          "ocr_per_s_at_p50": 5.082,
+          "ocr_per_s_at_p95": 2.113,
+          "ocr_per_s_at_p95_with_factor": 0.704
+        }
+      },
+      "reader_fps": 1.841,
+      "source_set": "main",
+      "step_families": {
+        "dilation_flood": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 4328.0,
+              "per_second": 7969.0
+            },
+            "units_per_ms_budget": 7.969,
+            "units_per_ms_measured": 23.907
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 2164.0,
+              "per_second": 3984.0
+            },
+            "units_per_ms_budget": 7.969,
+            "units_per_ms_measured": 23.907
+          }
+        },
+        "levenshtein_cell": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 656.0,
+              "per_second": 1208.0
+            },
+            "units_per_ms_budget": 1.208,
+            "units_per_ms_measured": 3.623
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 328.0,
+              "per_second": 604.0
+            },
+            "units_per_ms_budget": 1.208,
+            "units_per_ms_measured": 3.623
+          }
+        },
+        "predicate": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 13130.0,
+              "per_second": 24174.0
+            },
+            "units_per_ms_budget": 24.174,
+            "units_per_ms_measured": 72.523
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 6565.0,
+              "per_second": 12087.0
+            },
+            "units_per_ms_budget": 24.174,
+            "units_per_ms_measured": 72.523
+          }
+        },
+        "resize_encode": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 115.0,
+              "per_second": 212.0
+            },
+            "units_per_ms_budget": 0.212,
+            "units_per_ms_measured": 0.636
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 57.0,
+              "per_second": 106.0
+            },
+            "units_per_ms_budget": 0.212,
+            "units_per_ms_measured": 0.636
+          }
+        },
+        "upscale": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 192.0,
+              "per_second": 355.0
+            },
+            "units_per_ms_budget": 0.355,
+            "units_per_ms_measured": 1.064
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 96.0,
+              "per_second": 177.0
+            },
+            "units_per_ms_budget": 0.355,
+            "units_per_ms_measured": 1.064
+          }
+        }
+      },
+      "step_ms_p95": 181.084
+    },
+    "table": "profiling/phone.table.json"
+  },
+  "status": "draft: not calibration grade",
+  "v": 1,
+  "version": "1.0.0"
+}

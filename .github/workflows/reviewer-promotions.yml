@@ -1,0 +1,61 @@
+# reviewer-promotions: suggests language-reviewer promotions (design 10.2; plan L30).
+#
+# Weekly, no secrets. Lists contributors with DCO-signed commits on main touching langs/<lang>/ whose
+# GitHub accounts are at least 90 days old and who are not yet reviewers for that language in
+# community/reviewers.json, and opens one issue for the owner. Promotions are never automatic: the
+# owner edits community/reviewers.json in an owner PR.
+name: reviewer-promotions
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  suggest:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Candidates (DCO-signed history per language, account age >= 90 days)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+          : > "$RUNNER_TEMP/c.txt"
+          # merged PRs touching translation shards: author id and the languages
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=staging&per_page=100" \
+            --jq '.[] | select(.merged_at != null) | [.number, .user.id, .user.login] | @tsv' > "$RUNNER_TEMP/prs.tsv" || true
+          declare -A count
+          while IFS=$'\t' read -r n id _; do
+            langs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$n/files" --jq '.[].filename' \
+                      | sed -nE 's#^games/[^/]+/langs/([A-Za-z0-9-]+)/.*#\1#p' | sort -u)
+            for l in $langs; do
+              jq -e --argjson id "$id" --arg l "$l" 'any(.reviewers[]?; .github_user_id == $id and (.langs | index($l)))' community/reviewers.json > /dev/null && continue
+              count["$id $l"]=$(( ${count["$id $l"]:-0} + 1 ))
+            done
+          done < "$RUNNER_TEMP/prs.tsv"
+          for k in "${!count[@]}"; do
+            read -r id l <<< "$k"
+            [ "${count[$k]}" -ge 3 ] || continue
+            created=$(gh api "user/$id" --jq .created_at)
+            age=$(( (now - $(date -u -d "$created" +%s)) / 86400 ))
+            [ "$age" -ge 90 ] || continue
+            echo "- gh:$id for \`$l\`: ${count[$k]} merged translation PR(s), account $age days old" >> "$RUNNER_TEMP/c.txt"
+          done
+          if [ -s "$RUNNER_TEMP/c.txt" ]; then
+            { echo "Suggested language-reviewer promotions (never automatic; edit community/reviewers.json in an owner PR):"; echo; sort "$RUNNER_TEMP/c.txt"; } > "$RUNNER_TEMP/body.md"
+            gh issue create --title "Reviewer promotion suggestions $(date -u +%Y-%m-%d)" --body-file "$RUNNER_TEMP/body.md"
+          else
+            echo "no candidates"
+          fi

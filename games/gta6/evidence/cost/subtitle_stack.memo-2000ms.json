@@ -1,0 +1,599 @@
+{
+  "area_frac": "4/5x59/500",
+  "binder_grants": [],
+  "instances": 1,
+  "kind": "vtpkg-cost-report",
+  "params": {
+    "max_bands": 4,
+    "passes": [
+      "brightest",
+      "white_or_colour",
+      "outlined"
+    ]
+  },
+  "recipe": "subtitle_stack",
+  "recipe_sha256": "fa192c6c08235b480eb257f344a0befb74859bb66415e5b166b56aaa74572ee4",
+  "rows": [
+    {
+      "async_jobs_per_s_instance": 4,
+      "async_jobs_per_s_package": 4,
+      "bodies": [
+        {
+          "interval_ms": 2000,
+          "ocr": 13,
+          "u": 10382
+        }
+      ],
+      "class": "desktop",
+      "column": "standard",
+      "firings": [
+        {
+          "kind": "frame",
+          "ocr": 13,
+          "u": 10385
+        },
+        {
+          "kind": "event",
+          "ocr": 0,
+          "u": 4731
+        },
+        {
+          "kind": "result_or_present",
+          "ocr": 0,
+          "u": 3
+        }
+      ],
+      "fits": false,
+      "grants": [],
+      "per_frame_u": 3,
+      "per_second": {
+        "ocr": 7,
+        "u": 5371
+      },
+      "scratch_bytes": 1572864,
+      "stages": [
+        {
+          "ocr": 0,
+          "stage": "on_result",
+          "u": 1
+        },
+        {
+          "ocr": 13,
+          "stage": "frame",
+          "u": 10385
+        },
+        {
+          "ocr": 0,
+          "stage": "on_accept",
+          "u": 4731
+        },
+        {
+          "ocr": 0,
+          "stage": "while_recolour",
+          "u": 4480
+        },
+        {
+          "ocr": 0,
+          "stage": "present",
+          "u": 3
+        }
+      ],
+      "state_instance_bytes": 67328,
+      "state_package_bytes": 2176128,
+      "tier_extended": false,
+      "violations": [
+        "Firing { kind: Frame, u: 10385, ocr: 13, limit_u: 4000, limit_ocr: 4 } on the desktop class (standard)",
+        "Firing { kind: Event, u: 4731, ocr: 0, limit_u: 2000, limit_ocr: 1 } on the desktop class (standard)",
+        "StatePackage { bytes: 2176128, limit: 1048576 } on the desktop class (standard)"
+      ]
+    },
+    {
+      "async_jobs_per_s_instance": 4,
+      "async_jobs_per_s_package": 4,
+      "bodies": [
+        {
+          "interval_ms": 2000,
+          "ocr": 13,
+          "u": 10382
+        }
+      ],
+      "class": "desktop",
+      "column": "extended",
+      "firings": [
+        {
+          "kind": "frame",
+          "ocr": 13,
+          "u": 10385
+        },
+        {
+          "kind": "event",
+          "ocr": 0,
+          "u": 4731
+        },
+        {
+          "kind": "result_or_present",
+          "ocr": 0,
+          "u": 3
+        }
+      ],
+      "fits": true,
+      "grants": [
+        "budget.extended:desktop"
+      ],
+      "per_frame_u": 3,
+      "per_second": {
+        "ocr": 7,
+        "u": 5371
+      },
+      "scratch_bytes": 1572864,
+      "stages": [
+        {
+          "ocr": 0,
+          "stage": "on_result",
+          "u": 1
+        },
+        {
+          "ocr": 13,
+          "stage": "frame",
+          "u": 10385
+        },
+        {
+          "ocr": 0,
+          "stage": "on_accept",
+          "u": 4731
+        },
+        {
+          "ocr": 0,
+          "stage": "while_recolour",
+          "u": 4480
+        },
+        {
+          "ocr": 0,
+          "stage": "present",
+          "u": 3
+        }
+      ],
+      "state_instance_bytes": 67328,
+      "state_package_bytes": 2176128,
+      "tier_extended": true,
+      "violations": []
+    },
+    {
+      "async_jobs_per_s_instance": 4,
+      "async_jobs_per_s_package": 4,
+      "bodies": [
+        {
+          "interval_ms": 2000,
+          "ocr": 13,
+          "u": 6861
+        }
+      ],
+      "class": "phone",
+      "column": "standard",
+      "firings": [
+        {
+          "kind": "frame",
+          "ocr": 13,
+          "u": 6864
+        },
+        {
+          "kind": "event",
+          "ocr": 0,
+          "u": 1186
+        },
+        {
+          "kind": "result_or_present",
+          "ocr": 0,
+          "u": 3
+        }
+      ],
+      "fits": false,
+      "grants": [],
+      "per_frame_u": 3,
+      "per_second": {
+        "ocr": 7,
+        "u": 3446
+      },
+      "scratch_bytes": 1572864,
+      "stages": [
+        {
+          "ocr": 0,
+          "stage": "on_result",
+          "u": 1
+        },
+        {
+          "ocr": 13,
+          "stage": "frame",
+          "u": 6864
+        },
+        {
+          "ocr": 0,
+          "stage": "on_accept",
+          "u": 1186
+        },
+        {
+          "ocr": 0,
+          "stage": "while_recolour",
+          "u": 1121
+        },
+        {
+          "ocr": 0,
+          "stage": "present",
+          "u": 3
+        }
+      ],
+      "state_instance_bytes": 67328,
+      "state_package_bytes": 2176128,
+      "tier_extended": false,
+      "violations": [
+        "TotalOcr { load: 7, limit: 6 } on the phone class (standard)",
+        "Firing { kind: Frame, u: 6864, ocr: 13, limit_u: 4000, limit_ocr: 4 } on the phone class (standard)",
+        "StatePackage { bytes: 2176128, limit: 1048576 } on the phone class (standard)"
+      ]
+    },
+    {
+      "async_jobs_per_s_instance": 4,
+      "async_jobs_per_s_package": 4,
+      "bodies": [
+        {
+          "interval_ms": 2000,
+          "ocr": 13,
+          "u": 6861
+        }
+      ],
+      "class": "phone",
+      "column": "extended",
+      "firings": [
+        {
+          "kind": "frame",
+          "ocr": 13,
+          "u": 6864
+        },
+        {
+          "kind": "event",
+          "ocr": 0,
+          "u": 1186
+        },
+        {
+          "kind": "result_or_present",
+          "ocr": 0,
+          "u": 3
+        }
+      ],
+      "fits": true,
+      "grants": [
+        "budget.extended:phone"
+      ],
+      "per_frame_u": 3,
+      "per_second": {
+        "ocr": 7,
+        "u": 3446
+      },
+      "scratch_bytes": 1572864,
+      "stages": [
+        {
+          "ocr": 0,
+          "stage": "on_result",
+          "u": 1
+        },
+        {
+          "ocr": 13,
+          "stage": "frame",
+          "u": 6864
+        },
+        {
+          "ocr": 0,
+          "stage": "on_accept",
+          "u": 1186
+        },
+        {
+          "ocr": 0,
+          "stage": "while_recolour",
+          "u": 1121
+        },
+        {
+          "ocr": 0,
+          "stage": "present",
+          "u": 3
+        }
+      ],
+      "state_instance_bytes": 67328,
+      "state_package_bytes": 2176128,
+      "tier_extended": true,
+      "violations": []
+    },
+    {
+      "async_jobs_per_s_instance": 4,
+      "async_jobs_per_s_package": 4,
+      "bodies": [
+        {
+          "interval_ms": 2000,
+          "ocr": 13,
+          "u": 10382
+        }
+      ],
+      "class": "tv",
+      "column": "standard",
+      "firings": [
+        {
+          "kind": "frame",
+          "ocr": 13,
+          "u": 10385
+        },
+        {
+          "kind": "event",
+          "ocr": 0,
+          "u": 4731
+        },
+        {
+          "kind": "result_or_present",
+          "ocr": 0,
+          "u": 3
+        }
+      ],
+      "fits": false,
+      "grants": [],
+      "per_frame_u": 3,
+      "per_second": {
+        "ocr": 7,
+        "u": 5221
+      },
+      "scratch_bytes": 1572864,
+      "stages": [
+        {
+          "ocr": 0,
+          "stage": "on_result",
+          "u": 1
+        },
+        {
+          "ocr": 13,
+          "stage": "frame",
+          "u": 10385
+        },
+        {
+          "ocr": 0,
+          "stage": "on_accept",
+          "u": 4731
+        },
+        {
+          "ocr": 0,
+          "stage": "while_recolour",
+          "u": 4480
+        },
+        {
+          "ocr": 0,
+          "stage": "present",
+          "u": 3
+        }
+      ],
+      "state_instance_bytes": 67328,
+      "state_package_bytes": 2176128,
+      "tier_extended": false,
+      "violations": [
+        "TotalOcr { load: 7, limit: 6 } on the tv class (standard)",
+        "Firing { kind: Frame, u: 10385, ocr: 13, limit_u: 4000, limit_ocr: 4 } on the tv class (standard)",
+        "Firing { kind: Event, u: 4731, ocr: 0, limit_u: 2000, limit_ocr: 1 } on the tv class (standard)",
+        "StatePackage { bytes: 2176128, limit: 1048576 } on the tv class (standard)"
+      ]
+    },
+    {
+      "async_jobs_per_s_instance": 4,
+      "async_jobs_per_s_package": 4,
+      "bodies": [
+        {
+          "interval_ms": 2000,
+          "ocr": 13,
+          "u": 10382
+        }
+      ],
+      "class": "tv",
+      "column": "extended",
+      "firings": [
+        {
+          "kind": "frame",
+          "ocr": 13,
+          "u": 10385
+        },
+        {
+          "kind": "event",
+          "ocr": 0,
+          "u": 4731
+        },
+        {
+          "kind": "result_or_present",
+          "ocr": 0,
+          "u": 3
+        }
+      ],
+      "fits": true,
+      "grants": [
+        "budget.extended:tv"
+      ],
+      "per_frame_u": 3,
+      "per_second": {
+        "ocr": 7,
+        "u": 5221
+      },
+      "scratch_bytes": 1572864,
+      "stages": [
+        {
+          "ocr": 0,
+          "stage": "on_result",
+          "u": 1
+        },
+        {
+          "ocr": 13,
+          "stage": "frame",
+          "u": 10385
+        },
+        {
+          "ocr": 0,
+          "stage": "on_accept",
+          "u": 4731
+        },
+        {
+          "ocr": 0,
+          "stage": "while_recolour",
+          "u": 4480
+        },
+        {
+          "ocr": 0,
+          "stage": "present",
+          "u": 3
+        }
+      ],
+      "state_instance_bytes": 67328,
+      "state_package_bytes": 2176128,
+      "tier_extended": true,
+      "violations": []
+    },
+    {
+      "async_jobs_per_s_instance": 4,
+      "async_jobs_per_s_package": 4,
+      "bodies": [
+        {
+          "interval_ms": 2000,
+          "ocr": 13,
+          "u": 6861
+        }
+      ],
+      "class": "low",
+      "column": "standard",
+      "firings": [
+        {
+          "kind": "frame",
+          "ocr": 13,
+          "u": 6864
+        },
+        {
+          "kind": "event",
+          "ocr": 0,
+          "u": 1186
+        },
+        {
+          "kind": "result_or_present",
+          "ocr": 0,
+          "u": 3
+        }
+      ],
+      "fits": false,
+      "grants": [],
+      "per_frame_u": 3,
+      "per_second": {
+        "ocr": 7,
+        "u": 3446
+      },
+      "scratch_bytes": 1572864,
+      "stages": [
+        {
+          "ocr": 0,
+          "stage": "on_result",
+          "u": 1
+        },
+        {
+          "ocr": 13,
+          "stage": "frame",
+          "u": 6864
+        },
+        {
+          "ocr": 0,
+          "stage": "on_accept",
+          "u": 1186
+        },
+        {
+          "ocr": 0,
+          "stage": "while_recolour",
+          "u": 1121
+        },
+        {
+          "ocr": 0,
+          "stage": "present",
+          "u": 3
+        }
+      ],
+      "state_instance_bytes": 67328,
+      "state_package_bytes": 2176128,
+      "tier_extended": false,
+      "violations": [
+        "TotalOcr { load: 7, limit: 4 } on the low class (standard)",
+        "Firing { kind: Frame, u: 6864, ocr: 13, limit_u: 4000, limit_ocr: 4 } on the low class (standard)",
+        "StatePackage { bytes: 2176128, limit: 1048576 } on the low class (standard)"
+      ]
+    },
+    {
+      "async_jobs_per_s_instance": 4,
+      "async_jobs_per_s_package": 4,
+      "bodies": [
+        {
+          "interval_ms": 2000,
+          "ocr": 13,
+          "u": 6861
+        }
+      ],
+      "class": "low",
+      "column": "extended",
+      "firings": [
+        {
+          "kind": "frame",
+          "ocr": 13,
+          "u": 6864
+        },
+        {
+          "kind": "event",
+          "ocr": 0,
+          "u": 1186
+        },
+        {
+          "kind": "result_or_present",
+          "ocr": 0,
+          "u": 3
+        }
+      ],
+      "fits": false,
+      "grants": [
+        "budget.extended:low"
+      ],
+      "per_frame_u": 3,
+      "per_second": {
+        "ocr": 7,
+        "u": 3446
+      },
+      "scratch_bytes": 1572864,
+      "stages": [
+        {
+          "ocr": 0,
+          "stage": "on_result",
+          "u": 1
+        },
+        {
+          "ocr": 13,
+          "stage": "frame",
+          "u": 6864
+        },
+        {
+          "ocr": 0,
+          "stage": "on_accept",
+          "u": 1186
+        },
+        {
+          "ocr": 0,
+          "stage": "while_recolour",
+          "u": 1121
+        },
+        {
+          "ocr": 0,
+          "stage": "present",
+          "u": 3
+        }
+      ],
+      "state_instance_bytes": 67328,
+      "state_package_bytes": 2176128,
+      "tier_extended": true,
+      "violations": [
+        "TotalOcr { load: 7, limit: 4 } on the low class (extended)"
+      ]
+    }
+  ],
+  "v": 1,
+  "version": "1.0.0"
+}

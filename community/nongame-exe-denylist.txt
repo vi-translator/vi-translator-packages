@@ -1,0 +1,26 @@
+# Executable names that are never accepted as a game's `detect.exe` (design 4.9, 10.2): system,
+# launcher and capture processes. One lower-case file name per line; `#` starts a comment.
+explorer.exe
+dwm.exe
+svchost.exe
+csrss.exe
+winlogon.exe
+taskmgr.exe
+cmd.exe
+powershell.exe
+pwsh.exe
+conhost.exe
+steam.exe
+steamwebhelper.exe
+epicgameslauncher.exe
+battle.net.exe
+origin.exe
+eadesktop.exe
+upc.exe
+gamebar.exe
+obs64.exe
+discord.exe
+chrome.exe
+msedge.exe
+firefox.exe
+vi-translator.exe

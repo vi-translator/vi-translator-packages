@@ -1,0 +1,23 @@
+# Owner-only paths (design 10.2). A PR touching any of them needs the owner's review (branch ruleset,
+# an owner step); check.yml also refuses them in a contributor's PR. Game and library folders are not
+# locked here: they are routed by risk label (tools/risk-routes.json) and pass the Release PR.
+
+/.github/                 @Eng-Fouad
+/tools/                   @Eng-Fouad
+/catalog/                 @Eng-Fouad
+/schema/                  @Eng-Fouad
+/keying/                  @Eng-Fouad
+/spec/                    @Eng-Fouad
+/community/               @Eng-Fouad
+# (reviewers write this one: check.yml lets only them, and in a pull request of its own)
+/community/review-exceptions.json
+/published.json           @Eng-Fouad
+/LICENSES/                @Eng-Fouad
+/CONTRIBUTING.md          @Eng-Fouad
+/README.md                @Eng-Fouad
+/.gitattributes           @Eng-Fouad
+/.gitignore               @Eng-Fouad
+
+# The grant request and decision file, at its three paths (games/<id>~<variant>/ matches games/*/).
+/games/*/package/grants-request.json   @Eng-Fouad
+/libraries/*/grants-request.json       @Eng-Fouad

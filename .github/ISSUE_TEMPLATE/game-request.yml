@@ -1,0 +1,21 @@
+name: Request a game
+description: Ask for a game to be supported (a new games/<id>/ folder is an owner decision).
+title: "Game request: "
+labels: [game-request]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game title
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options: [PS5, PC]
+  - type: input
+    id: langs
+    attributes:
+      label: Languages you would translate into

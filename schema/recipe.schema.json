@@ -1,0 +1,259 @@
+{
+  "$id": "vtpkg:schema/recipe.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "binds": {
+      "enum": [
+        "area",
+        "widget",
+        "slot"
+      ],
+      "introduced_in": "1.0"
+    },
+    "const": {
+      "additionalProperties": {},
+      "introduced_in": "1.0",
+      "maxProperties": 48,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]{1,40}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "doc": {
+      "introduced_in": "1.0",
+      "maxLength": 200,
+      "type": "string",
+      "x-text-policy": "§8.8"
+    },
+    "gate": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "on_takeover": {
+          "enum": [
+            "suspend",
+            "reset",
+            "run"
+          ],
+          "introduced_in": "1.0"
+        },
+        "suppressed_by": {
+          "introduced_in": "1.0",
+          "items": {
+            "pattern": "^widget:([a-z0-9_]{1,40}|\\*)$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "type": "object",
+      "x-strict": true
+    },
+    "inputs": {
+      "additionalProperties": {
+        "maxLength": 64,
+        "type": "string"
+      },
+      "introduced_in": "1.0",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]{1,40}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "kind": {
+      "enum": [
+        "reader",
+        "fragment",
+        "detector"
+      ],
+      "introduced_in": "1.0"
+    },
+    "limits": {
+      "introduced_in": "1.0"
+    },
+    "max_work_h": {
+      "anyOf": [
+        {
+          "maximum": 1080,
+          "minimum": 540,
+          "type": "integer"
+        },
+        {
+          "enum": [
+            "native"
+          ]
+        }
+      ],
+      "introduced_in": "1.0"
+    },
+    "outputs": {
+      "additionalProperties": {
+        "maxLength": 64,
+        "type": "string"
+      },
+      "introduced_in": "1.0",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]{1,40}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "params": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "introduced_in": "1.0"
+          },
+          "doc": {
+            "introduced_in": "1.0",
+            "maxLength": 200,
+            "type": "string",
+            "x-text-policy": "§8.8"
+          },
+          "enum": {
+            "introduced_in": "1.0",
+            "items": {
+              "pattern": "^[a-z0-9_]{1,40}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "max": {
+            "introduced_in": "1.0",
+            "maximum": 4096,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "of": {
+            "introduced_in": "1.0",
+            "maxLength": 96,
+            "type": "string"
+          },
+          "optional": {
+            "introduced_in": "1.0",
+            "type": "boolean"
+          },
+          "range": {
+            "introduced_in": "1.0"
+          },
+          "type": {
+            "enum": [
+              "int",
+              "num",
+              "bool",
+              "str",
+              "ms",
+              "frac",
+              "ratio",
+              "lh",
+              "lh_pair",
+              "per_h",
+              "px_ref",
+              "px_work",
+              "px_abs",
+              "luma",
+              "colour",
+              "rect",
+              "enum",
+              "enum_list",
+              "params_of",
+              "str_id",
+              "instance_ref",
+              "filters",
+              "lex",
+              "table",
+              "pred",
+              "pkg",
+              "builtin",
+              "list"
+            ],
+            "introduced_in": "1.0"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "x-strict": true
+      },
+      "introduced_in": "1.0",
+      "maxProperties": 48,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]{1,40}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "recipe": {
+      "introduced_in": "1.0",
+      "pattern": "^[a-z0-9_]{1,40}$",
+      "type": "string"
+    },
+    "stages": {
+      "introduced_in": "1.0",
+      "x-checked-by": "vtpkg-validate",
+      "x-ext": "stages"
+    },
+    "toolkit": {
+      "enum": [
+        "recipes@1"
+      ],
+      "introduced_in": "1.0"
+    },
+    "units": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "ref_h": {
+          "introduced_in": "1.0",
+          "maximum": 2160,
+          "minimum": 360,
+          "type": "integer"
+        },
+        "round": {
+          "enum": [
+            "trunc",
+            "round"
+          ],
+          "introduced_in": "1.0"
+        },
+        "scale": {
+          "enum": [
+            "height",
+            "width",
+            "both"
+          ],
+          "introduced_in": "1.0"
+        }
+      },
+      "type": "object",
+      "x-strict": true
+    },
+    "version": {
+      "description": "Semver",
+      "introduced_in": "1.0",
+      "type": "string",
+      "x-checked-by": "vtpkg-validate"
+    }
+  },
+  "required": [
+    "recipe",
+    "version",
+    "kind",
+    "toolkit",
+    "stages"
+  ],
+  "title": "VI Translator package file: recipe",
+  "type": "object",
+  "x-strict": true
+}

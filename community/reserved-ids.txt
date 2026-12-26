@@ -1,0 +1,9 @@
+# Reserved package-id namespaces and game ids (design 8.3, 10.2). One per line; `#` starts a comment.
+# A contributor PR adding a games/<id>/ or a namespace listed here is refused by check.yml.
+vt
+vi-translator
+official
+owner
+admin
+system
+test

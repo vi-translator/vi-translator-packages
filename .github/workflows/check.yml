@@ -1,0 +1,236 @@
+# check: every pull request (design 10.3; plan L30). No secrets, a read-only token, never
+# pull_request_target.
+#
+# Nothing from the PR is executed. The checks themselves (tools/ci/*.py, tools/risk-routes.json,
+# community/*.json and the vtpkg pin in tools/vtpkg.lock) are taken from the PR's **base** commit
+# with `git show`, so a PR cannot change the rules it is checked by; the PR's files are read as data
+# by the pinned vtpkg and by those scripts through git plumbing.
+#
+# Steps (10.3): 1 shape and canonical form (path allow-list, Windows names and case collisions,
+# archives, vtpkg fmt --check, vtpkg check), 2 language lint, 3 replay of tests/frames and
+# tests/sequences (vtpkg replay, tier D evaluator from plan L32), 4 frame privacy, 5 image lint,
+# 5a no code, 7 Windows checkout, 8 DCO, 9 the summary artifact for bot-comment.yml, plus the risk
+# labels and the workflow lint for a PR touching .github/**.
+name: check
+
+on:
+  pull_request:
+    branches: [staging, main]
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  OWNER_STATE: catalog/owner-state.json
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: pr
+
+      - name: The rules, from the base (never from the PR)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          rules="$RUNNER_TEMP/rules"
+          mkdir -p "$rules/ci" "$rules/community"
+          for f in gamesci.py lint_workflows.py; do
+            git -C pr show "$BASE_SHA:tools/ci/$f" > "$rules/ci/$f"
+          done
+          git -C pr show "$BASE_SHA:tools/risk-routes.json" > "$rules/risk-routes.json"
+          git -C pr show "$BASE_SHA:tools/vtpkg.lock" > "$rules/vtpkg.lock"
+          for f in publishers.json reviewers.json review-exceptions.json reserved-ids.txt nongame-exe-denylist.txt; do git -C pr show "$BASE_SHA:community/$f" > "$rules/community/$f"; done
+          owner=$(git -C pr show "$BASE_SHA:$OWNER_STATE" | jq -er '.owner_github_id | numbers')
+          echo "OWNER_ID=$owner" >> "$GITHUB_ENV"
+          echo "RULES=$rules" >> "$GITHUB_ENV"
+
+      - name: vtpkg, as pinned on the base (tools/vtpkg.lock, hash checked)
+        run: |
+          set -euo pipefail
+          val() { sed -n "s/^$1=//p" "$RULES/vtpkg.lock" | head -n 1; }
+          version=$(val version); url=$(val url); sha=$(val sha256)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::vtpkg.lock: bad version"; exit 1; }
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-linux" ] \
+            || { echo "::error::vtpkg.lock: url is not the vtpkg-v$version release of vi-translator-packages"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/vtpkg-bin/vtpkg"
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+          # the texts no committed frame may show: the one list, which the Studio's export review reads too
+          "$RUNNER_TEMP/vtpkg-bin/vtpkg" system-ui > "$RULES/ci/system-ui-patterns.txt"
+          grep -qvE '^(#|$)' "$RULES/ci/system-ui-patterns.txt" || { echo "::error::vtpkg system-ui gave no patterns"; exit 1; }
+
+      - name: OCR and barcode tools (pinned)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr=5.3.4-1build5 tesseract-ocr-eng > /dev/null
+          python3 -m pip install --user --no-deps zxing-cpp==2.3.0 > /dev/null
+
+      - name: 1, 5a. Paths, names, archives, no code
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+        run: |
+          set -euo pipefail
+          python3 "$RULES/ci/gamesci.py" paths --repo pr --base "$BASE_SHA" --head "$HEAD_SHA" \
+            --author-id "$AUTHOR_ID" --owner-id "$OWNER_ID" --publishers "$RULES/community/publishers.json" \
+            --reserved "$RULES/community/reserved-ids.txt" --exe-denylist "$RULES/community/nongame-exe-denylist.txt" \
+            --reviewers "$RULES/community/reviewers.json" \
+            --out "$RUNNER_TEMP/changed.json"
+
+      - name: Risk labels (tools/risk-routes.json of the base) and contributor-field rules
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+        run: |
+          set -euo pipefail
+          git -C pr fetch -q --no-tags origin main
+          python3 "$RULES/ci/gamesci.py" coverage --routes "$RULES/risk-routes.json"
+          python3 "$RULES/ci/gamesci.py" route --repo pr --base "$BASE_SHA" --head "$HEAD_SHA" --release-base "$(git -C pr rev-parse origin/main)" \
+            --author-id "$AUTHOR_ID" --owner-id "$OWNER_ID" --routes "$RULES/risk-routes.json" \
+            --publishers "$RULES/community/publishers.json" --out "$RUNNER_TEMP/route.json"
+          jq -r '.labels | keys | "labels: " + join(", ")' "$RUNNER_TEMP/route.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 1-2. vtpkg fmt --check, vtpkg check and the language lint (touched games and libraries)
+        run: |
+          set -euo pipefail
+          mapfile -t dirs < <(jq -r '.[] | select(.status != "D") | .path' "$RUNNER_TEMP/changed.json" \
+            | sed -nE 's#^(games/[^/]+|libraries/[^/]+)/.*#\1#p' | sort -u)
+          for d in "${dirs[@]}"; do
+            [ -d "pr/$d" ] || continue
+            echo "::group::$d"
+            vtpkg fmt --check "pr/$d"
+            # what an author is only warned of is refused here, but for what a reviewer let through (the base's list)
+            vtpkg check --review "$RULES/community/review-exceptions.json" "pr/$d"
+            if [ -d "pr/$d/strings" ] && [ -d "pr/$d/langs" ]; then vtpkg lint lang --strict "pr/$d"; fi
+            echo "::endgroup::"
+          done
+
+      - name: 3. Replay tests/frames and tests/sequences through the reference interpreter
+        run: |
+          set -euo pipefail
+          # (a file taken away counts too: a sequence may have stood on it)
+          mapfile -t pkgs < <(jq -r '.[] | .path' "$RUNNER_TEMP/changed.json" \
+            | sed -nE 's#^(games/[^/]+/package)/.*#\1#p' | sort -u)
+          for p in "${pkgs[@]}"; do
+            [ -d "pr/$p/tests" ] || continue
+            if ! help=$(vtpkg replay --help 2>&1); then
+              echo "::error::$p has tests, and the pinned vtpkg has no replay yet (tier D evaluator, plan L32): fails closed"; exit 1
+            fi
+            if [ -d "pr/$p/tests/sequences" ] && [[ $help != *tests/sequences* ]]; then
+              echo "::error::$p has tests/sequences, and the pinned vtpkg does not replay them yet (design 9.1.10): fails closed"; exit 1
+            fi
+            vtpkg replay "pr/$p" --negative-corpus pr/community/negative-corpus
+          done
+
+      - name: 4. Frame privacy (metadata, caps, OCR of the notification band and plates)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 "$RULES/ci/gamesci.py" frames --repo pr --base "$BASE_SHA" --head "$HEAD_SHA" --patterns "$RULES/ci/system-ui-patterns.txt"
+
+      - name: 5. Image lint (QR/barcode, NSFW flag, emoji chars)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 "$RULES/ci/gamesci.py" images --repo pr --base "$BASE_SHA" --head "$HEAD_SHA" --zxing required
+
+      - name: 8. DCO sign-off on every commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 "$RULES/ci/gamesci.py" dco --repo pr --base "$BASE_SHA" --head "$HEAD_SHA"
+
+      - name: Workflow lint (a PR touching .github/** is linted by the base's rules)
+        run: |
+          set -euo pipefail
+          if jq -e 'any(.[]; .path | startswith(".github/"))' "$RUNNER_TEMP/changed.json" > /dev/null; then
+            python3 -m pip install --user pyyaml==6.0.3 > /dev/null
+            python3 "$RULES/ci/lint_workflows.py" pr
+          fi
+
+      - name: 9. Help-overlay renders (core re-encoded) and the summary for the bot
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out/renders"
+          mapfile -t pkgs < <(jq -r '.[] | select(.status != "D") | .path' "$RUNNER_TEMP/changed.json" \
+            | sed -nE 's#^(games/[^/]+/package)/tests/frames/.*#\1#p' | sort -u)
+          for p in "${pkgs[@]}"; do
+            vtpkg render-fixtures "pr/$p" --out "$RUNNER_TEMP/out/renders/$(echo "$p" | tr '/~' '__')"
+          done
+          python3 "$RULES/ci/gamesci.py" summary --repo pr --base "$BASE_SHA" --head "$HEAD_SHA" --route "$RUNNER_TEMP/route.json" \
+            --pr "$PR" --renders "$RUNNER_TEMP/out/renders" --out "$RUNNER_TEMP/out/summary.json"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: check-summary
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # 7. The PR checked out on Windows (reserved names, case and path-length problems fail the
+  # checkout itself), then vtpkg check with the pinned Windows binary.
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: pr
+      - name: vtpkg for Windows, as pinned on the base (hash checked)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git -C pr show "$BASE_SHA:tools/vtpkg.lock" > "$RUNNER_TEMP/vtpkg.lock"
+          val() { sed -n "s/^$1=//p" "$RUNNER_TEMP/vtpkg.lock" | head -n 1; }
+          version=$(val version); url=$(val url_windows); sha=$(val sha256_windows)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256_windows"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-windows.exe" ] \
+            || { echo "::error::vtpkg.lock: url_windows is not the vtpkg-v$version release"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg.exe" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg.exe" | sha256sum -c -
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+      - name: vtpkg check on Windows (touched games and libraries)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mapfile -t dirs < <(git -C pr diff --name-only --no-renames "$BASE_SHA" "$HEAD_SHA" | sed -nE 's#^(games/[^/]+|libraries/[^/]+)/.*#\1#p' | sort -u)
+          for d in "${dirs[@]}"; do
+            [ -d "pr/$d" ] || continue
+            vtpkg.exe check "pr/$d"
+          done

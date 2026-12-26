@@ -1,0 +1,36 @@
+{
+ "kind": "owner-state",
+ "owner_github_id": 1194488,
+ "root_fingerprint": "sha256:487a6b4f8c5378588ccf80057c713757ed1d4d8b5f0198afcd6bd95a2232c898",
+ "pages_allow": {
+  "root_v": 1,
+  "expires_days": 45,
+  "min_build": "1.6.0",
+  "max_build": "1.999.999",
+  "pages": {},
+  "kill": []
+ },
+ "revoked": [],
+ "revoked_lines": {},
+ "min_version": {},
+ "blocked_publishers": [],
+ "namespace": {},
+ "disabled_caps": [],
+ "force_legacy": [],
+ "force_legacy_reader": {},
+ "legacy_pages": {},
+ "index": {
+  "expires_days": 45,
+  "games": {
+   "gta6": {
+    "name": {
+     "en": "Grand Theft Auto VI"
+    }
+   }
+  }
+ },
+ "blobs": {
+  "upload_url": "published-branch",
+  "mirrors": []
+ }
+}

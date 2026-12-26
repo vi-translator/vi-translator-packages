@@ -1,0 +1,103 @@
+{
+  "recipe": "subtitle_stack", "version": "1.0.0", "kind": "reader", "toolkit": "recipes@1", "binds": "area",
+  "units": { "ref_h": 1080, "scale": "height", "round": "trunc" },
+  "max_work_h": "native",
+  "params": {
+    "stack_h": { "type": "frac", "default": [1, 4], "range": [[1, 20], [3, 5]] },
+    "band": { "type": "frac", "default": [1, 10], "range": [[1, 50], [1, 2]] },
+    "pitch_lh": { "type": "lh_pair", "default": [[1, 1], [2, 1]], "range": [[1, 2], [4, 1]] },
+    "merge_below_lh": { "type": "lh", "default": [1, 1], "range": [[1, 4], [2, 1]] },
+    "row_lum": { "type": "int", "default": 128, "range": [32, 240] },
+    "row_h": { "type": "per_h", "default": [100, 16], "of": "step.text_rows@1#h.per_h" },
+    "max_bands": { "type": "int", "default": 1, "range": [1, 4] },
+    "passes": { "type": "enum_list", "of": "step.ocr_bands_up@1#per_band.passes",
+                "default": ["brightest", "white_or_colour"], "max": 3 },
+    "speaker_split": { "type": "params_of", "of": "step.speaker_split@1" },
+    "speaker_colour": { "type": "params_of", "of": "step.speaker_colour@1" },
+    "sample_text": { "type": "str_id", "optional": true },
+    "slot_grace_ms": { "type": "ms", "default": 1000, "range": [0, 5000] },
+    "max_slots": { "type": "int", "default": 16, "range": [2, 32] },
+    "layout": { "type": "params_of", "of": "step.emit@1#layout",
+                "default": { "ride": true, "followers": "areas_with_ride" } },
+    "suppress": { "type": "instance_ref", "optional": true },
+    "filters": { "type": "filters", "default": [] }
+  },
+  "stages": {
+    "frame": [
+      { "id": "grown", "step": "rect@1", "optional": true, "when": { "=": ["not", { "sig": { "param": "suppress", "field": "active" } }] },
+        "from": { "bind": "area" }, "grow_up": { "param": "stack_h" }, "max_area": [3, 5] },
+      { "id": "r", "expr": { "=": ["??", { "ref": "@grown" }, { "bind": "area" }] } },
+      { "id": "read", "memo": { "on": { "ref": "@r" }, "key": { "grid": [64, 8], "stride": 2 },
+          "tol_mean": 2, "tol_max": 18, "ttl_ms": 2000 }, "out": ["rd"],
+        "do": [ { "id": "rd", "first_of": [
+          { "do": [
+              { "id": "rows", "step": "text_rows@1", "in": { "ref": "@r" }, "polarity": "light_on_dark", "lum": { "param": "row_lum" },
+                "min_px": 4, "h": { "per_h": { "param": "row_h" } }, "run_gap_lh": 3, "min_width_lh": 2, "ground_max": 100 },
+              { "id": "rw", "step": "ocr@1", "mode": "rows", "in": { "rect": { "ref": "@r" }, "rows": { "ref": "@rows" } },
+                "reader": { "bind": "reader_key" }, "line_height_factor": [6, 5] } ],
+            "yield": { "ref": "@rw" } },
+          { "do": [
+              { "id": "bands", "step": "ocr_bands_up@1", "in": { "base": { "bind": "area" }, "grown": { "ref": "@r" } },
+                "band": { "param": "band" }, "overlap": [1, 25], "continue_within_lh": 3, "max_bands": { "param": "max_bands" },
+                "per_band": { "passes": { "param": "passes" }, "win_2nd": 3, "win_3rd": 2,
+                              "rough_min_good": 6, "prefix_rescue": { "grammar": { "param": "speaker_split.grammar" } } } } ],
+            "yield": { "ref": "@bands" } } ], "accept": "non_empty" } ] },
+      { "id": "w1", "step": "words_filter@1", "in": { "ref": "@read.rd.words" }, "filters": { "param": "filters" }, "rules": [
+          { "clean": true },
+          { "polarity": { "pad_row": [1, 3], "mean_over_median": 4 }, "when": { "=": ["has", { "sig": "occupied" }] } },
+          { "outside": [ { "sig": "occupied" } ], "when": { "=": ["has", { "sig": "occupied" }] } },
+          { "centered_columns": { "gap_h": 3, "gap_min": 24, "panel_off": [1, 4], "tol": [1, 25] } } ] },
+      { "id": "stk", "step": "stack_bottom@1", "in": { "words": { "ref": "@w1" }, "crop": { "ref": "@r" } },
+        "anchor_lh": 2, "merge_below_lh": { "param": "merge_below_lh" }, "pitch_lh": { "param": "pitch_lh" }, "centre_tol_lh": 3, "nested": true,
+        "moving_window_lh": [13, 5], "lift_lh": 2, "strip_stray_before_name": { "param": "speaker_split.grammar" } },
+      { "id": "ln", "step": "line_filter@1", "in": { "ref": "@stk.lines" }, "filters": { "param": "filters" } },
+      { "id": "txt", "step": "text_clean@1", "in": { "ref": "@ln" }, "profile": "builtin:en_clean@1" },
+      { "step": "text_gate@1", "in": { "ref": "@txt" }, "looks_like_words": { "fixes": "pkg:terms.json#/ocr_fixes" },
+        "filters": { "param": "filters" } },
+      { "id": "trk", "step": "line_track@1",
+        "in": { "text": { "ref": "@txt" }, "lines": { "ref": "@ln" }, "sure": { "ref": "@read.rd.sure" },
+                "motion": { "ref": "@stk.motion" } },
+        "similar": [17, 20], "per_line": true, "name_fade_alias": { "param": "speaker_split.grammar" }, "words_dropped_ms": 500,
+        "settle_ms": { "cfg": "stable_ms" }, "unsure_x": 3, "known_skips_settle": true,
+        "clear_ms": { "cfg": "clear_after_ms" }, "floor": 250, "goes_on": "any_line_similar", "seen_cover": "when_rides",
+        "hold_max_ms": 400, "recolour_window_ms": 2000,
+        "resize_on_sample": { "text": { "param": "sample_text" }, "drift": [3, 20] } }
+    ],
+    "on_accept": [
+      { "id": "parts", "step": "split_parts@1", "in": { "lines": { "ref": "@trk.block.lines" }, "frame": { "bind": "frame" } },
+        "same_lum_ratio": [41, 50], "sentence_end": ".?!…", "named": { "param": "speaker_split" }, "named_join_dlum": [1, 10] },
+      { "id": "col", "step": "speaker_colour@1", "in": { "words": { "ref": "@trk.block.words" }, "key": { "ref": "@trk.block.text" } },
+        "with": { "param": "speaker_colour" } },
+      { "id": "h", "step": "measure@1", "optional": true, "what": "text_height", "in": { "ref": "@trk.block.words" },
+        "min_letters": 3, "min_words": 3,
+        "when": { "=": ["and", { "ref": "@read.rd.sure" },
+                        { "=": ["<", { "=": ["count", { "ref": "@parts" }] }, 2] },
+                        { "=": ["<=", { "=": ["count", { "ref": "@trk.block.lines" }] }, 2] }] } },
+      { "id": "size", "step": "size_lock@1", "kind": { "bind": "reader_key" }, "sample_text": { "param": "sample_text" },
+        "in": { "measured": { "ref": "@h" }, "raw": { "=": ["median_h", { "ref": "@trk.block.words" }] } } },
+      { "step": "translate@1", "mode": "line", "async": true, "in": { "parts": { "ref": "@parts" } },
+        "regroup": { "whole_if_known": true, "join_if_known": true, "expected_next": true, "drop_last_unknown_max_words": 2 },
+        "spoken": { "speaker": { "param": "speaker_split" }, "phrases": { "ref": "@col" } }, "on_fail": "absent_line",
+        "sources": ["memory_slots", "phrasebook", "pieces", "mt"],
+        "carry": { "size": { "ref": "@size" }, "box": { "ref": "@trk.block.box" },
+                   "en_start": { "ref": "@trk.en_start" }, "goes_on": { "ref": "@trk.goes_on" } } }
+    ],
+    "while_recolour": [
+      { "id": "col2", "step": "speaker_colour@1", "in": { "words": { "ref": "@trk.current.words" }, "key": { "ref": "@trk.current.text" } },
+        "with": { "param": "speaker_colour" } },
+      { "step": "emit@1", "to": "job", "recolour": true, "when": { "=": ["nonempty", { "ref": "@col2" }] },
+        "payload": { "phrases": { "ref": "@col2" } } }
+    ],
+    "on_result": [
+      { "step": "emit@1", "to": "job", "ready": { "now": true, "keep": "ride" },
+        "payload": { "text": { "bind": "result.text" }, "parts": { "bind": "result.parts" }, "line_h": { "bind": "carry.size" },
+                     "box": { "bind": "carry.box" }, "en_start": { "bind": "carry.en_start" }, "goes_on": { "bind": "carry.goes_on" } } }
+    ],
+    "present": [
+      { "step": "present@1", "mode": "replace_now", "follow": true, "max_lag_ms": 3000, "ended_keep": 512, "newest_only": true },
+      { "step": "slots@1", "grace_ms": { "param": "slot_grace_ms" }, "prefix_min": 8, "similar": [17, 20],
+        "per_part_if_counts_match": true, "max_slots": { "param": "max_slots" } },
+      { "step": "emit@1", "to": "area", "layout": { "param": "layout" } }
+    ]
+  }
+}

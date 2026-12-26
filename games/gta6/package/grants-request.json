@@ -1,0 +1,68 @@
+{
+  "package": "vt.gta6",
+  "requests": [
+    {
+      "decided": "2026-12-24T00:00:00Z",
+      "decision": "granted",
+      "evidence": [
+        "evidence/budget.extended.phone.json",
+        "evidence/cost/subtitle_stack.memo-floor.json",
+        "evidence/profiling/phone.table.json",
+        "evidence/index.json"
+      ],
+      "grant": "budget.extended:phone",
+      "reason": "screen_chat upright crop + whole-screen OCR; subtitle firing 13 OCR (cost report); hub map read ~18 OCR"
+    },
+    {
+      "decided": "2026-12-24T00:00:00Z",
+      "decision": "granted",
+      "evidence": [
+        "evidence/budget.extended.tv.json",
+        "evidence/cost/subtitle_stack.memo-floor.json",
+        "evidence/profiling/tv.table.json",
+        "evidence/index.json"
+      ],
+      "grant": "budget.extended:tv",
+      "reason": "as phone"
+    },
+    {
+      "decided": "2026-12-24T00:00:00Z",
+      "decision": "granted",
+      "evidence": [
+        "evidence/budget.extended.low.json",
+        "evidence/cost/subtitle_stack.memo-floor.json",
+        "evidence/profiling/low.table.json",
+        "evidence/index.json"
+      ],
+      "grant": "budget.extended:low",
+      "reason": "as phone; if declined, reduced params and an N ledger entry (§4.6.9)"
+    },
+    {
+      "decided": "2026-12-24T00:00:00Z",
+      "decision": "granted",
+      "evidence": [
+        "evidence/budget.extended.desktop.json",
+        "evidence/cost/subtitle_stack.memo-floor.json",
+        "evidence/profiling/desktop.table.json",
+        "evidence/index.json"
+      ],
+      "grant": "budget.extended:desktop",
+      "reason": "subtitle firing worst case: 1 rows read + 4 bands x 3 passes = 13 OCR"
+    },
+    {
+      "decision": "pending",
+      "evidence": [
+        "evidence/strikes.degrade.json",
+        "evidence/budget.extended.desktop.json",
+        "evidence/budget.extended.phone.json",
+        "evidence/budget.extended.tv.json",
+        "evidence/budget.extended.low.json",
+        "evidence/index.json"
+      ],
+      "grant": "strikes.degrade",
+      "reason": "subtitles must degrade, not switch off"
+    }
+  ],
+  "version": "1.0.0",
+  "x-status": "budget.extended granted by the owner on 2026-12-24 for every device class; only desktop was measured on the device, phone, tv and low are derived. strikes.degrade is not decided."
+}

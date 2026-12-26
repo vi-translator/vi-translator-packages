@@ -1,0 +1,113 @@
+{
+  "kind": "risk-routes",
+  "version": 1,
+  "about": "Design 10.2 risk-label routing as data (owner-only). tools/ci/gamesci.py route gives a PR every label whose row matches one of its files; each label's pre-approver must approve. Paths are repo-relative; `match` is a Python regular expression over the full path (fullmatch). Rows are tried in order for each file and every matching row applies, except rows marked `decided` (gamesci.py route applies them per line or per folder) and `owner-catch-all` applies only to a contributor-path file that no other row names. A `.js` file is rejected before routing (rule no-code).",
+  "rows": [
+    {
+      "label": "lang-low",
+      "match": "games/[a-z0-9][a-z0-9_-]{0,63}/langs/[A-Za-z0-9-]{2,16}/(?!ui\\.|tables\\.)[a-z0-9_.-]+/[A-Za-z0-9_.-]+\\.json",
+      "when": "translation shards outside ui.* and table-backing namespaces, <= 500 changed lines in the language per release and no 8.8 detector hit",
+      "approve": {"language_reviewers": 1, "not_author": true}
+    },
+    {
+      "label": "lang-high",
+      "decided": true,
+      "match": "games/[a-z0-9][a-z0-9_-]{0,63}/langs/[A-Za-z0-9-]{2,16}/(?!ui\\.|tables\\.)[a-z0-9_.-]+/[A-Za-z0-9_.-]+\\.json",
+      "when": "as lang-low but > 500 changed lines in the language per release, or a line hitting the 8.8 detector (gamesci.py upgrades lang-low)",
+      "approve": {"language_reviewers": 2, "not_author": true},
+      "upgrade_of": "lang-low",
+      "threshold_lines": 500
+    },
+    {
+      "label": "critical",
+      "decided": true,
+      "match": "games/[a-z0-9][a-z0-9_-]{0,63}/langs/[A-Za-z0-9-]{2,16}/.+\\.json",
+      "when": "a change to a critical id, or to digits/placeholders (gamesci.py decides per line)",
+      "approve": {"language_reviewers": 2, "not_author": true, "mt_back_translation": true}
+    },
+    {
+      "label": "catalog",
+      "match": "games/[a-z0-9][a-z0-9_-]{0,63}/strings/.+",
+      "approve": {"package_maintainers": 1, "not_author": true}
+    },
+    {
+      "label": "layout",
+      "match": "games/[a-z0-9][a-z0-9_~-]{0,96}/package/(manifest|areas|instances|terms|speakers_en|styles|preds)\\.json|games/[a-z0-9][a-z0-9_~-]{0,96}/package/tables/[A-Za-z0-9_.-]+\\.json|games/[a-z0-9][a-z0-9_~-]{0,96}/package/pages/pages\\.json",
+      "when": "manifest.json fields not routed owner, tables not shown translated, pages.json options/groups, variant patch",
+      "approve": {"package_maintainers": 1, "not_author": true}
+    },
+    {
+      "label": "pages-decl",
+      "match": "games/[a-z0-9][a-z0-9_~-]{0,96}/package/(pages/(?!pages\\.json)[A-Za-z0-9_.@-]+\\.json|recipes/[A-Za-z0-9_.@-]+\\.json|images/.+\\.png|glyphs\\.json|emoji\\.json|tests/frames/[A-Za-z0-9_.-]+\\.(png|json)|tests/sequences/[A-Za-z0-9_.-]+\\.json)",
+      "when": "tier D pages, recipes, images, test frames and sequences; test frames required; the cost report is posted on the PR",
+      "approve": {"package_maintainers": 1, "not_author": true},
+      "requires_test_frames": true
+    },
+    {
+      "label": "recipes-lib",
+      "match": "libraries/[a-z0-9][a-z0-9_.-]{0,95}/(?!grants-request\\.json$).+",
+      "approve": {"owner": true},
+      "note": "the library's maintainers (publishers.json) open the PRs; reverse-dependency fixtures of every dependent game must pass"
+    },
+    {
+      "label": "owner",
+      "match": "games/[a-z0-9][a-z0-9_-]{0,63}/langs/[A-Za-z0-9-]{2,16}/(lang|status)\\.json|games/[a-z0-9][a-z0-9_-]{0,63}/langs/[A-Za-z0-9-]{2,16}/(ui\\.|tables\\.)[^/]+/.+|games/[a-z0-9][a-z0-9_~-]{0,96}/evidence/.+|libraries/[a-z0-9][a-z0-9_.-]{0,95}/evidence/.+",
+      "when": "lang.json, status.json, ui.* and table-backing namespaces, evidence/**, and the owner-routed manifest fields (gamesci.py route reads them: id, game, extends, detect, requests_grants, license, content_rating, marketing, publisher_name)",
+      "approve": {"owner": true},
+      "manifest_fields": ["id", "game", "extends", "detect", "requests_grants", "license", "content_rating", "marketing", "publisher_name"]
+    },
+    {
+      "label": "new-game",
+      "decided": true,
+      "match": "games/[a-z0-9][a-z0-9_~-]{0,96}/.+",
+      "when": "a games/<id>/ (or variant) folder that main does not have (gamesci.py decides)",
+      "approve": {"owner": true}
+    },
+    {
+      "label": "owner-catch-all",
+      "match": "(games|libraries)/.+",
+      "when": "any file under a contributor path that no row above names, so a new file kind is never unrouted",
+      "approve": {"owner": true},
+      "label_as": "owner"
+    }
+  ],
+  "file_kinds": {
+    "about": "Every file kind of the design 4.14 schema list, with the contributor path it lives at and the row that routes it (gamesci.py coverage fails if a kind is missing or its sample path is routed by no row other than the catch-all, or by the wrong row).",
+    "manifest": ["games/g/package/manifest.json", "layout"],
+    "areas": ["games/g/package/areas.json", "layout"],
+    "instances": ["games/g/package/instances.json", "layout"],
+    "recipe": ["games/g/package/recipes/r@1.json", "pages-decl"],
+    "terms": ["games/g/package/terms.json", "layout"],
+    "pages": ["games/g/package/pages/pages.json", "layout"],
+    "page": ["games/g/package/pages/dialogue.json", "pages-decl"],
+    "preds": ["games/g/package/preds.json", "layout"],
+    "styles": ["games/g/package/styles.json", "layout"],
+    "tables": ["games/g/package/tables/units.json", "layout"],
+    "glyphs": ["games/g/package/glyphs.json", "pages-decl"],
+    "emoji": ["games/g/package/emoji.json", "pages-decl"],
+    "catalog": ["games/g/strings/catalog.json", "catalog"],
+    "variants": ["games/g/strings/variants.json", "catalog"],
+    "phrases": ["games/g/langs/ar/phrases/k000.json", "lang-low"],
+    "speakers": ["games/g/package/speakers_en.json", "layout"],
+    "lang": ["games/g/langs/ar/lang.json", "owner"],
+    "status": ["games/g/langs/ar/status.json", "owner"],
+    "expect": ["games/g/package/tests/frames/f.expect.json", "pages-decl"],
+    "capture": ["games/g/package/tests/frames/capture.json", "pages-decl"],
+    "seq": ["games/g/package/tests/sequences/s.seq.json", "pages-decl"],
+    "grants": ["games/g/package/grants-request.json", "owner-only-path"],
+    "evidence": ["games/g/evidence/run.json", "owner"],
+    "library": ["libraries/lib1/manifest.json", "recipes-lib"],
+    "translation": ["games/g/langs/ar/dialogue/k000.json", "lang-low"],
+    "ui": ["games/g/langs/ar/ui.menu/k000.json", "owner"],
+    "table-backing": ["games/g/langs/ar/tables.units/k000.json", "owner"],
+    "image": ["games/g/package/images/templates/t.png", "pages-decl"],
+    "frame": ["games/g/package/tests/frames/f.png", "pages-decl"],
+    "variant-patch": ["games/g~wide/package/manifest.json", "layout"],
+    "index": ["(published by vtpkg publish; never a repo file)", "none"],
+    "index-test": ["(published by vtpkg publish; never a repo file)", "none"],
+    "detail": ["(published by vtpkg publish; never a repo file)", "none"],
+    "pages-allow": ["(packs repo until core 2.1.0 is the default)", "none"],
+    "timestamp": ["(published by the timestamp job; never a repo file)", "none"],
+    "root": ["catalog/root/1.json", "owner-only-path"]
+  }
+}

@@ -1,0 +1,11 @@
+{"name":"major mismatch","kind":"areas","version":[2,0],"client_minor":2,"doc":{"areas":[]},"expect":["major_mismatch"]}
+{"name":"unknown key, minor equal","kind":"areas","version":[1,2],"client_minor":2,"doc":{"areas":[],"zz":1},"expect":["unknown_key"]}
+{"name":"unknown key, minor lower","kind":"areas","version":[1,0],"client_minor":2,"doc":{"areas":[],"zz":1},"expect":["unknown_key"]}
+{"name":"unknown key, minor higher, requires met","kind":"areas","version":[1,3],"client_minor":2,"requires":["areas@1"],"doc":{"areas":[],"zz":1},"expect":[],"ignored":["/zz"]}
+{"name":"minor higher, requires missing","kind":"areas","version":[1,3],"client_minor":2,"requires":["areas@1","future.thing@1"],"doc":{"areas":[],"zz":1},"expect":["needs_app_update"]}
+{"name":"x-* ignored","kind":"areas","version":[1,2],"client_minor":2,"doc":{"areas":[],"x-tool":{"v":1}},"expect":[]}
+{"name":"x-* over 16 KB","kind":"areas","version":[1,2],"client_minor":2,"doc":{"areas":[]},"x_pad":16384,"expect":["x_too_large"]}
+{"name":"key newer than the declared minor","kind":"manifest","version":[1,1],"client_minor":2,"base":"hollowkeep.manifest.json","doc":{"anchors":[]},"expect":["under_declared"]}
+{"name":"recipe node unknown key at a higher minor","kind":"recipe","version":[1,3],"client_minor":2,"requires":["recipes@1"],"doc":{"recipe":"r","version":"1.0.0","kind":"fragment","toolkit":"recipes@1","inputs":{},"outputs":{},"stages":{"frame":[{"id":"a","step":"rect@1","unit":"frac","zz":1}]}},"expect":["unknown_key"]}
+{"name":"recipe top-level unknown key at a higher minor","kind":"recipe","version":[1,3],"client_minor":2,"requires":["recipes@1"],"doc":{"recipe":"r","version":"1.0.0","kind":"fragment","toolkit":"recipes@1","inputs":{},"outputs":{},"stages":{},"zz":1},"expect":["unknown_key"]}
+{"name":"page probe params unknown key at a higher minor","kind":"page","version":[1,3],"client_minor":2,"requires":["tier_d@2"],"doc":{"id":"p","tier":"declarative","switch":"s","kind":"card","detect":{"pixels":{"in":[0,0,1,1],"zz":1}},"read":{"slots":[]}},"expect":["unknown_key"]}

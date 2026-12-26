@@ -1,0 +1,7 @@
+# local tool output; nothing generated is committed
+/out/
+/target/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

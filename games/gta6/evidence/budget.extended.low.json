@@ -1,0 +1,301 @@
+{
+  "caveats": [
+    "Profiling ran on emulators (Phase 0 rule: no real devices); the reference-device runs of §6.6 are still to do.",
+    "The host was loaded while the tables were measured (int-corpus-notes: 72-91%; desktop table: a 24 h fuzz batch was running). Re-run on an idle host before filing.",
+    "8 frames (clip01 0-4 s) per table; the calibration table is to be published from a longer GTA set and the non-GTA set (q47 open).",
+    "OCR latency in every table is the host record pass's (ocr_source: host): no device OCR build yet, so the four classes show the same OCR numbers and ocr_throughput is not per device.",
+    "The safety factors are the proposed defaults; the owner sets them after R0.",
+    "The static check uses vt-budget's class params, which are PLACEHOLDER_R0 until the calibration table replaces them.",
+    "The cost report covers the subtitle binding only: screen_chat and the hub map read use heavy steps whose costs are PLACEHOLDER_R0 and core.recipes (L09) is not on this core ref."
+  ],
+  "cost_report": {
+    "as_written": "cost/subtitle_stack.memo-floor.json",
+    "sweep": [
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalUnits { load: 27459, limit: 19000 } on the low class (extended)",
+          "TotalOcr { load: 52, limit: 4 } on the low class (extended)"
+        ],
+        "memo_min_interval_ms": "floor",
+        "per_second": {
+          "ocr": 52,
+          "u": 27459
+        },
+        "report": "cost/subtitle_stack.memo-floor.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 13, limit: 4 } on the low class (extended)"
+        ],
+        "memo_min_interval_ms": 1000,
+        "per_second": {
+          "ocr": 13,
+          "u": 6876
+        },
+        "report": "cost/subtitle_stack.memo-1000ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 11, limit: 4 } on the low class (extended)"
+        ],
+        "memo_min_interval_ms": 1200,
+        "per_second": {
+          "ocr": 11,
+          "u": 5733
+        },
+        "report": "cost/subtitle_stack.memo-1200ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 9, limit: 4 } on the low class (extended)"
+        ],
+        "memo_min_interval_ms": 1500,
+        "per_second": {
+          "ocr": 9,
+          "u": 4589
+        },
+        "report": "cost/subtitle_stack.memo-1500ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 7, limit: 4 } on the low class (extended)"
+        ],
+        "memo_min_interval_ms": 2000,
+        "per_second": {
+          "ocr": 7,
+          "u": 3446
+        },
+        "report": "cost/subtitle_stack.memo-2000ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 6, limit: 4 } on the low class (extended)"
+        ],
+        "memo_min_interval_ms": 2500,
+        "per_second": {
+          "ocr": 6,
+          "u": 2760
+        },
+        "report": "cost/subtitle_stack.memo-2500ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": false,
+        "extended_violations": [
+          "TotalOcr { load: 5, limit: 4 } on the low class (extended)"
+        ],
+        "memo_min_interval_ms": 3000,
+        "per_second": {
+          "ocr": 5,
+          "u": 2302
+        },
+        "report": "cost/subtitle_stack.memo-3000ms.json",
+        "standard_fits": false
+      },
+      {
+        "extended_fits": true,
+        "extended_violations": [],
+        "memo_min_interval_ms": 4000,
+        "per_second": {
+          "ocr": 4,
+          "u": 1731
+        },
+        "report": "cost/subtitle_stack.memo-4000ms.json",
+        "standard_fits": false
+      }
+    ]
+  },
+  "device_class": "low",
+  "grant": "budget.extended:low",
+  "instance": "subtitles (subtitle_stack@1: 1 rows read + 4 bands x 3 passes)",
+  "kind": "vt-grant-evidence",
+  "need": {
+    "extended_fits_from_memo_ms": 4000,
+    "extended_frame_firing_limit_ocr": 16,
+    "frame_firing_ocr": 13,
+    "standard_fits_at_any_spacing": false,
+    "standard_frame_firing_limit_ocr": 4,
+    "standard_violations_as_written": [
+      "TotalUnits { load: 27459, limit: 16000 } on the low class (standard)",
+      "TotalOcr { load: 52, limit: 4 } on the low class (standard)",
+      "Firing { kind: Frame, u: 6864, ocr: 13, limit_u: 4000, limit_ocr: 4 } on the low class (standard)",
+      "StatePackage { bytes: 2176128, limit: 1048576 } on the low class (standard)"
+    ],
+    "worst_firing_sequential_ocr_ms": {
+      "<=1M": {
+        "p50_ms": 3120.4,
+        "p95_ms": 9059.0
+      },
+      "<=256k": {
+        "p50_ms": 2558.1,
+        "p95_ms": 6151.0
+      }
+    }
+  },
+  "package": "vt.gta6",
+  "profiling": {
+    "summary": {
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "factors": {
+        "memory": 1.5,
+        "mt": 1.25,
+        "note": "proposed defaults; the owner sets them after R0",
+        "ocr_latency": 3.0,
+        "time": 3.0
+      },
+      "frames": 8,
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_peak_mb_measured": 101.523,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "ocr_source": "host record pass (no Android PaddleOCR build yet)",
+      "ocr_throughput": {
+        "<=1M": {
+          "ocr_per_s_at_p50": 4.166,
+          "ocr_per_s_at_p95": 1.435,
+          "ocr_per_s_at_p95_with_factor": 0.478
+        },
+        "<=256k": {
+          "ocr_per_s_at_p50": 5.082,
+          "ocr_per_s_at_p95": 2.113,
+          "ocr_per_s_at_p95_with_factor": 0.704
+        }
+      },
+      "reader_fps": 4.679,
+      "source_set": "main",
+      "step_families": {
+        "dilation_flood": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 3804.0,
+              "per_second": 17803.0
+            },
+            "units_per_ms_budget": 17.803,
+            "units_per_ms_measured": 53.408
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 1902.0,
+              "per_second": 8901.0
+            },
+            "units_per_ms_budget": 17.803,
+            "units_per_ms_measured": 53.408
+          }
+        },
+        "levenshtein_cell": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 1122.0,
+              "per_second": 5253.0
+            },
+            "units_per_ms_budget": 5.253,
+            "units_per_ms_measured": 15.76
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 561.0,
+              "per_second": 2626.0
+            },
+            "units_per_ms_budget": 5.253,
+            "units_per_ms_measured": 15.76
+          }
+        },
+        "predicate": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 5119.0,
+              "per_second": 23955.0
+            },
+            "units_per_ms_budget": 23.955,
+            "units_per_ms_measured": 71.865
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 2559.0,
+              "per_second": 11977.0
+            },
+            "units_per_ms_budget": 23.955,
+            "units_per_ms_measured": 71.865
+          }
+        },
+        "resize_encode": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 127.0,
+              "per_second": 595.0
+            },
+            "units_per_ms_budget": 0.595,
+            "units_per_ms_measured": 1.784
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 63.0,
+              "per_second": 297.0
+            },
+            "units_per_ms_budget": 0.595,
+            "units_per_ms_measured": 1.784
+          }
+        },
+        "upscale": {
+          "Extended": {
+            "rolling_budget_units": {
+              "frame_share": 1.0,
+              "per_frame": 250.0,
+              "per_second": 1172.0
+            },
+            "units_per_ms_budget": 1.172,
+            "units_per_ms_measured": 3.515
+          },
+          "Standard": {
+            "rolling_budget_units": {
+              "frame_share": 0.5,
+              "per_frame": 125.0,
+              "per_second": 586.0
+            },
+            "units_per_ms_budget": 1.172,
+            "units_per_ms_measured": 3.515
+          }
+        }
+      },
+      "step_ms_p95": 71.235
+    },
+    "table": "profiling/low.table.json"
+  },
+  "status": "draft: not calibration grade",
+  "v": 1,
+  "version": "1.0.0"
+}

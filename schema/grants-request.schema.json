@@ -1,0 +1,78 @@
+{
+  "$id": "vtpkg:schema/grants-request.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "package": {
+      "introduced_in": "1.0",
+      "pattern": "^(vt|c)\\.[a-z][a-z0-9-]{1,31}(\\.[a-z][a-z0-9-]{1,31})?$",
+      "type": "string"
+    },
+    "requests": {
+      "introduced_in": "1.0",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "decided": {
+            "introduced_in": "1.0",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "pending",
+              "granted",
+              "declined"
+            ],
+            "introduced_in": "1.0"
+          },
+          "evidence": {
+            "introduced_in": "1.0",
+            "items": {
+              "maxLength": 160,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "grant": {
+            "description": "Grant",
+            "introduced_in": "1.0",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "reason": {
+            "introduced_in": "1.0",
+            "maxLength": 200,
+            "type": "string",
+            "x-text-policy": "§8.8"
+          }
+        },
+        "required": [
+          "grant",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "version": {
+      "description": "Semver",
+      "introduced_in": "1.0",
+      "type": "string",
+      "x-checked-by": "vtpkg-validate"
+    }
+  },
+  "required": [
+    "package",
+    "version",
+    "requests"
+  ],
+  "title": "VI Translator package file: grants-request",
+  "type": "object"
+}

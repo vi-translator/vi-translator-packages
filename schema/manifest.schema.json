@@ -1,0 +1,1101 @@
+{
+  "$id": "vtpkg:schema/manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "about": {
+      "additionalProperties": {
+        "maxLength": 1000,
+        "type": "string",
+        "x-text-policy": "§8.8"
+      },
+      "introduced_in": "1.0",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8}){0,3}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "anchors": {
+      "introduced_in": "1.2",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "img": {
+            "description": "a pkg: reference",
+            "introduced_in": "1.0",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "kind": {
+            "enum": [
+              "colour",
+              "template"
+            ],
+            "introduced_in": "1.0"
+          },
+          "name": {
+            "introduced_in": "1.0",
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "type": "string"
+          },
+          "rgb": {
+            "introduced_in": "1.0",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "type": "object"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "areas": {
+      "description": "Path",
+      "introduced_in": "1.0",
+      "type": "string",
+      "x-checked-by": "vtpkg-validate"
+    },
+    "authors": {
+      "introduced_in": "1.0",
+      "items": {
+        "maxLength": 64,
+        "type": "string",
+        "x-text-policy": "§8.8"
+      },
+      "maxItems": 16,
+      "type": "array"
+    },
+    "capture": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "content_rect": {
+          "enum": [
+            "off",
+            "auto_stable"
+          ],
+          "introduced_in": "1.0"
+        },
+        "dynamic_range": {
+          "enum": [
+            "sdr"
+          ],
+          "introduced_in": "1.0"
+        },
+        "range": {
+          "enum": [
+            "full"
+          ],
+          "introduced_in": "1.0"
+        },
+        "reference": {
+          "additionalProperties": false,
+          "introduced_in": "1.0",
+          "properties": {
+            "aspect": {
+              "introduced_in": "1.0",
+              "pattern": "^[1-9][0-9]?:[1-9][0-9]?$",
+              "type": "string"
+            },
+            "h": {
+              "introduced_in": "1.0",
+              "maximum": 7680,
+              "minimum": 320,
+              "type": "integer"
+            },
+            "w": {
+              "introduced_in": "1.0",
+              "maximum": 7680,
+              "minimum": 320,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "w",
+            "h",
+            "aspect"
+          ],
+          "type": "object"
+        },
+        "script_max_h": {
+          "introduced_in": "1.0",
+          "maximum": 2160,
+          "minimum": 540,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reference"
+      ],
+      "type": "object"
+    },
+    "content_rating": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "adult_only": {
+          "introduced_in": "1.0",
+          "type": "boolean"
+        },
+        "rating": {
+          "introduced_in": "1.0",
+          "maxLength": 8,
+          "type": "string",
+          "x-text-policy": "§8.8"
+        },
+        "system": {
+          "enum": [
+            "esrb",
+            "pegi",
+            "iarc",
+            "unrated"
+          ],
+          "introduced_in": "1.0"
+        }
+      },
+      "required": [
+        "system",
+        "rating",
+        "adult_only"
+      ],
+      "type": "object"
+    },
+    "defaults": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "fonts": {
+          "additionalProperties": false,
+          "introduced_in": "1.0",
+          "properties": {
+            "per_script": {
+              "additionalProperties": {
+                "description": "Font",
+                "type": "string",
+                "x-checked-by": "vtpkg-validate"
+              },
+              "introduced_in": "1.0",
+              "maxProperties": 16,
+              "propertyNames": {
+                "pattern": "^[a-z]{4}$",
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "text": {
+              "description": "Font",
+              "introduced_in": "1.0",
+              "type": "string",
+              "x-checked-by": "vtpkg-validate"
+            },
+            "title": {
+              "description": "Font",
+              "introduced_in": "1.0",
+              "type": "string",
+              "x-checked-by": "vtpkg-validate"
+            }
+          },
+          "type": "object"
+        },
+        "highlight": {
+          "introduced_in": "1.0",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "type": "string"
+        },
+        "readers": {
+          "additionalProperties": {
+            "enum": [
+              "system",
+              "paddle",
+              "auto"
+            ]
+          },
+          "introduced_in": "1.0",
+          "maxProperties": 64,
+          "propertyNames": {
+            "description": "ReaderKey",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "detect": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "ps5_title_id": {
+          "introduced_in": "1.0",
+          "items": {
+            "pattern": "^[A-Za-z0-9._-]{3,64}\\*?$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "recognize": {
+          "additionalProperties": false,
+          "introduced_in": "1.0",
+          "properties": {
+            "detector": {
+              "introduced_in": "1.0",
+              "pattern": "^[a-z0-9_]{1,40}$",
+              "type": "string"
+            },
+            "min_hits": {
+              "introduced_in": "1.0",
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "page": {
+              "introduced_in": "1.0",
+              "pattern": "^[a-z0-9_]{1,40}$",
+              "type": "string"
+            },
+            "probes": {
+              "introduced_in": "1.0",
+              "x-checked-by": "vtpkg-validate",
+              "x-ext": "probe_tree"
+            },
+            "window_s": {
+              "introduced_in": "1.0",
+              "maximum": 60,
+              "minimum": 5,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "min_hits",
+            "window_s"
+          ],
+          "type": "object"
+        },
+        "window": {
+          "additionalProperties": false,
+          "introduced_in": "1.0",
+          "properties": {
+            "exe": {
+              "introduced_in": "1.0",
+              "items": {
+                "pattern": "^[A-Za-z0-9 ._-]{1,64}\\.exe$",
+                "type": "string"
+              },
+              "maxItems": 8,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "title_re": {
+              "introduced_in": "1.0",
+              "items": {
+                "description": "TitleRe",
+                "type": "string",
+                "x-checked-by": "vtpkg-validate"
+              },
+              "maxItems": 4,
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "type": "object"
+        },
+        "xbox_aumid": {
+          "introduced_in": "1.0",
+          "items": {
+            "pattern": "^[A-Za-z0-9._-]{3,64}\\*?$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "type": "object"
+    },
+    "extends": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "id": {
+          "introduced_in": "1.0",
+          "pattern": "^(vt|c)\\.[a-z][a-z0-9-]{1,31}(\\.[a-z][a-z0-9-]{1,31})?$",
+          "type": "string"
+        },
+        "range": {
+          "introduced_in": "1.0",
+          "pattern": "^~(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "range"
+      ],
+      "type": "object"
+    },
+    "files": {
+      "introduced_in": "1.0",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "client": {
+            "introduced_in": "1.0",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "recipe",
+              "template",
+              "glyph_override",
+              "emoji_ref",
+              "marketing",
+              "fixture",
+              "table",
+              "page"
+            ],
+            "introduced_in": "1.0"
+          },
+          "path": {
+            "description": "Path",
+            "introduced_in": "1.0",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "sha256": {
+            "introduced_in": "1.0",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "size": {
+            "introduced_in": "1.0",
+            "maximum": 16777216,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size"
+        ],
+        "type": "object"
+      },
+      "maxItems": 1024,
+      "type": "array"
+    },
+    "game": {
+      "introduced_in": "1.0",
+      "pattern": "^[a-z0-9]{1,16}$",
+      "type": "string"
+    },
+    "game_langs": {
+      "introduced_in": "1.0",
+      "items": {
+        "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8}){0,3}$",
+        "type": "string"
+      },
+      "maxItems": 32,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "grant_ceiling": {
+      "introduced_in": "1.0",
+      "items": {
+        "description": "Grant",
+        "type": "string",
+        "x-checked-by": "vtpkg-validate"
+      },
+      "maxItems": 16,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "id": {
+      "introduced_in": "1.0",
+      "pattern": "^(vt|c)\\.[a-z][a-z0-9-]{1,31}(\\.[a-z][a-z0-9-]{1,31})?$",
+      "type": "string"
+    },
+    "instances": {
+      "description": "Path",
+      "introduced_in": "1.0",
+      "type": "string",
+      "x-checked-by": "vtpkg-validate"
+    },
+    "kind": {
+      "enum": [
+        "game",
+        "library"
+      ],
+      "introduced_in": "1.0"
+    },
+    "langpacks": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "tables": {
+          "introduced_in": "1.0",
+          "items": {
+            "pattern": "^[a-z_]{1,24}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "type": "object"
+    },
+    "license": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "assets": {
+          "introduced_in": "1.0",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$",
+          "type": "string"
+        },
+        "package": {
+          "introduced_in": "1.0",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "assets"
+      ],
+      "type": "object"
+    },
+    "marketing": {
+      "additionalProperties": false,
+      "introduced_in": "1.2",
+      "properties": {
+        "art": {
+          "introduced_in": "1.0",
+          "items": {
+            "description": "Path",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "maxItems": 8,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "sample_line": {
+          "introduced_in": "1.0",
+          "pattern": "^str:[a-z0-9_]{1,40}(\\.[a-z0-9_]{1,40}){0,4}$",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "migrations": {
+      "introduced_in": "1.0",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "fill_area_behaviour": {
+            "introduced_in": "1.0",
+            "type": "boolean"
+          },
+          "from": {
+            "enum": [
+              "legacy"
+            ],
+            "introduced_in": "1.0"
+          },
+          "mt_consent_from_legacy": {
+            "introduced_in": "1.0",
+            "type": "boolean"
+          },
+          "ocr_contractions": {
+            "introduced_in": "1.0",
+            "pattern": "^builtin:(en_clean@1|en_contractions@1|en_glue@1|colon_name@1|names@1)$",
+            "type": "string"
+          },
+          "profile": {
+            "introduced_in": "1.0",
+            "pattern": "^[a-z0-9]{1,16}$",
+            "type": "string"
+          },
+          "rename_area": {
+            "additionalProperties": {
+              "pattern": "^[A-Za-z0-9_-]{1,32}$",
+              "type": "string"
+            },
+            "introduced_in": "1.0",
+            "maxProperties": 32,
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9_-]{1,32}$",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "rename_reader_key": {
+            "additionalProperties": {
+              "description": "ReaderKey",
+              "type": "string",
+              "x-checked-by": "vtpkg-validate"
+            },
+            "introduced_in": "1.0",
+            "maxProperties": 64,
+            "propertyNames": {
+              "maxLength": 96,
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "rename_setting": {
+            "additionalProperties": {
+              "pattern": "^switch:[a-z0-9_]{1,32}$",
+              "type": "string"
+            },
+            "introduced_in": "1.0",
+            "maxProperties": 16,
+            "propertyNames": {
+              "pattern": "^[a-z0-9_]{1,32}$",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "rename_switch": {
+            "additionalProperties": {
+              "pattern": "^[a-z0-9_]{1,32}$",
+              "type": "string"
+            },
+            "introduced_in": "1.0",
+            "maxProperties": 64,
+            "propertyNames": {
+              "pattern": "^[a-z0-9_]{1,32}$",
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "type": "object"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "min_core": {
+      "description": "Semver",
+      "introduced_in": "1.0",
+      "type": "string",
+      "x-checked-by": "vtpkg-validate"
+    },
+    "name": {
+      "additionalProperties": {
+        "maxLength": 200,
+        "type": "string",
+        "x-text-policy": "§8.8"
+      },
+      "introduced_in": "1.0",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8}){0,3}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "optional": {
+      "introduced_in": "1.0",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*@[1-9][0-9]{0,2}$",
+        "type": "string"
+      },
+      "maxItems": 64,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "pages": {
+      "description": "Path",
+      "introduced_in": "1.0",
+      "type": "string",
+      "x-checked-by": "vtpkg-validate"
+    },
+    "patch": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "areas": {
+          "introduced_in": "1.0",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "font_family": {
+                "description": "Font",
+                "introduced_in": "1.0",
+                "type": "string",
+                "x-checked-by": "vtpkg-validate"
+              },
+              "font_scale": {
+                "introduced_in": "1.0",
+                "maximum": 3,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              "h": {
+                "introduced_in": "1.0",
+                "maximum": 1,
+                "minimum": 0.005,
+                "type": "number"
+              },
+              "id": {
+                "introduced_in": "1.0",
+                "pattern": "^[A-Za-z0-9_-]{1,32}$",
+                "type": "string"
+              },
+              "out_h": {
+                "introduced_in": "1.0",
+                "maximum": 1,
+                "minimum": 0.005,
+                "type": "number"
+              },
+              "out_halign": {
+                "enum": [
+                  "left",
+                  "center",
+                  "right"
+                ],
+                "introduced_in": "1.0"
+              },
+              "out_valign": {
+                "enum": [
+                  "top",
+                  "middle",
+                  "bottom"
+                ],
+                "introduced_in": "1.0"
+              },
+              "out_w": {
+                "introduced_in": "1.0",
+                "maximum": 1,
+                "minimum": 0.005,
+                "type": "number"
+              },
+              "out_x": {
+                "introduced_in": "1.0",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "out_y": {
+                "introduced_in": "1.0",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "placement": {
+                "enum": [
+                  "under_text",
+                  "above_text",
+                  "above",
+                  "below",
+                  "right",
+                  "left",
+                  "over",
+                  "custom"
+                ],
+                "introduced_in": "1.0"
+              },
+              "style": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z0-9_]{1,32}$",
+                    "type": "string"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bg_color": {
+                        "introduced_in": "1.0",
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "type": "string"
+                      },
+                      "bg_opacity": {
+                        "introduced_in": "1.0",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "bold": {
+                        "introduced_in": "1.0",
+                        "type": "boolean"
+                      },
+                      "font": {
+                        "description": "Font",
+                        "introduced_in": "1.0",
+                        "type": "string",
+                        "x-checked-by": "vtpkg-validate"
+                      },
+                      "font_family": {
+                        "description": "Font",
+                        "introduced_in": "1.0",
+                        "type": "string",
+                        "x-checked-by": "vtpkg-validate"
+                      },
+                      "font_size": {
+                        "introduced_in": "1.0",
+                        "maximum": 96,
+                        "minimum": 10,
+                        "type": "integer"
+                      },
+                      "keep_colors": {
+                        "introduced_in": "1.0",
+                        "type": "boolean"
+                      },
+                      "line_height": {
+                        "introduced_in": "1.0",
+                        "maximum": 2.2,
+                        "minimum": 1,
+                        "type": "number"
+                      },
+                      "outline": {
+                        "introduced_in": "1.0",
+                        "maximum": 4,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "outline_color": {
+                        "introduced_in": "1.0",
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "type": "string"
+                      },
+                      "outline_width": {
+                        "introduced_in": "1.0",
+                        "maximum": 4,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "padding": {
+                        "introduced_in": "1.0",
+                        "maximum": 30,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "radius": {
+                        "introduced_in": "1.0",
+                        "maximum": 30,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "shadow": {
+                        "introduced_in": "1.0",
+                        "type": "boolean"
+                      },
+                      "text_color": {
+                        "introduced_in": "1.0",
+                        "pattern": "^#[0-9A-Fa-f]{6}$",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                ],
+                "introduced_in": "1.0"
+              },
+              "text_pos": {
+                "enum": [
+                  "",
+                  "top-left",
+                  "top-center",
+                  "top-right",
+                  "middle-left",
+                  "middle-center",
+                  "middle-right",
+                  "bottom-left",
+                  "bottom-center",
+                  "bottom-right"
+                ],
+                "introduced_in": "1.0"
+              },
+              "w": {
+                "introduced_in": "1.0",
+                "maximum": 1,
+                "minimum": 0.005,
+                "type": "number"
+              },
+              "x": {
+                "introduced_in": "1.0",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "y": {
+                "introduced_in": "1.0",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "pages": {
+          "introduced_in": "1.0",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "introduced_in": "1.0",
+                "type": "boolean"
+              },
+              "id": {
+                "introduced_in": "1.0",
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "enabled"
+            ],
+            "type": "object"
+          },
+          "maxItems": 64,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "provides": {
+      "introduced_in": "1.0",
+      "items": {
+        "pattern": "^[a-z0-9_]{1,40}$",
+        "type": "string"
+      },
+      "maxItems": 64,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "publisher_name": {
+      "additionalProperties": {
+        "maxLength": 80,
+        "type": "string",
+        "x-text-policy": "§8.8"
+      },
+      "introduced_in": "1.0",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8}){0,3}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "recipe_deps": {
+      "introduced_in": "1.0",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "introduced_in": "1.0",
+            "pattern": "^(vt|c)\\.[a-z][a-z0-9-]{1,31}(\\.[a-z][a-z0-9-]{1,31})?$",
+            "type": "string"
+          },
+          "range": {
+            "introduced_in": "1.0",
+            "pattern": "^[\\^~](0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(\\.(0|[1-9][0-9]*))?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "range"
+        ],
+        "type": "object"
+      },
+      "maxItems": 4,
+      "type": "array"
+    },
+    "requests_grants": {
+      "introduced_in": "1.2",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "grant": {
+            "description": "Grant",
+            "introduced_in": "1.0",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "reason": {
+            "introduced_in": "1.0",
+            "maxLength": 200,
+            "type": "string",
+            "x-text-policy": "§8.8"
+          }
+        },
+        "required": [
+          "grant",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "requires": {
+      "introduced_in": "1.0",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*@[1-9][0-9]{0,2}$",
+        "type": "string"
+      },
+      "maxItems": 64,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema": {
+      "introduced_in": "1.0",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "type": "string"
+    },
+    "source": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "keying": {
+          "enum": [
+            "vt-key-v1"
+          ],
+          "introduced_in": "1.0"
+        },
+        "lang": {
+          "enum": [
+            "en"
+          ],
+          "introduced_in": "1.0"
+        },
+        "script": {
+          "enum": [
+            "latn"
+          ],
+          "introduced_in": "1.0"
+        }
+      },
+      "required": [
+        "lang",
+        "keying"
+      ],
+      "type": "object"
+    },
+    "strings": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "ui_namespaces": {
+          "introduced_in": "1.0",
+          "items": {
+            "pattern": "^ui\\.[a-z0-9_]{1,24}(\\.[a-z0-9_]{1,24})?$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "type": "object"
+    },
+    "terms": {
+      "description": "Path",
+      "introduced_in": "1.0",
+      "type": "string",
+      "x-checked-by": "vtpkg-validate"
+    },
+    "variants": {
+      "introduced_in": "1.0",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "glyph_overrides": {
+            "description": "a pkg: reference",
+            "introduced_in": "1.0",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "icons": {
+            "introduced_in": "1.0",
+            "pattern": "^platform:(ps5@1|xbox@1)$",
+            "type": "string"
+          },
+          "id": {
+            "introduced_in": "1.0",
+            "pattern": "^[a-z0-9_]{1,24}$",
+            "type": "string"
+          },
+          "when": {
+            "additionalProperties": false,
+            "introduced_in": "1.0",
+            "properties": {
+              "frame_h_max": {
+                "introduced_in": "1.0",
+                "maximum": 4320,
+                "minimum": 240,
+                "type": "integer"
+              },
+              "platform": {
+                "introduced_in": "1.0",
+                "items": {
+                  "enum": [
+                    "ps5",
+                    "xbox",
+                    "pc"
+                  ]
+                },
+                "maxItems": 3,
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "maxItems": 16,
+      "type": "array"
+    },
+    "version": {
+      "description": "Semver",
+      "introduced_in": "1.0",
+      "type": "string",
+      "x-checked-by": "vtpkg-validate"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "about",
+    "license",
+    "content_rating",
+    "min_core",
+    "source",
+    "capture",
+    "files"
+  ],
+  "title": "VI Translator package file: manifest",
+  "type": "object"
+}

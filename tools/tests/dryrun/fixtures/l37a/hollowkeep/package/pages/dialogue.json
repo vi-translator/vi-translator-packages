@@ -1,0 +1,48 @@
+{
+  "detect": {
+    "contrast": {
+      "gte": 0.25,
+      "in": [
+        0.08,
+        0.78,
+        0.84,
+        0.16
+      ]
+    }
+  },
+  "id": "dialogue",
+  "kind": "dialogue",
+  "read": {
+    "slots": [
+      {
+        "advance": {
+          "img": "advance",
+          "in": [
+            0.9,
+            0.92,
+            0.04,
+            0.05
+          ]
+        },
+        "body": [
+          0.08,
+          0.78,
+          0.84,
+          0.16
+        ],
+        "plate": [
+          0.06,
+          0.7,
+          0.22,
+          0.05
+        ],
+        "reader": "dialogue_box",
+        "role": "dialogue",
+        "settle_ms": 400,
+        "translate": "lookup_then_mt"
+      }
+    ]
+  },
+  "switch": "dialogue",
+  "tier": "declarative"
+}

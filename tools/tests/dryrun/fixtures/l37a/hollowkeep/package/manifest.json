@@ -1,0 +1,110 @@
+{
+  "about": {
+    "en": "Dialogue and inventory for Hollowkeep (community package, tier D)."
+  },
+  "areas": "areas.json",
+  "authors": [
+    "alice"
+  ],
+  "capture": {
+    "content_rect": "auto_stable",
+    "dynamic_range": "sdr",
+    "range": "full",
+    "reference": {
+      "aspect": "16:9",
+      "h": 1080,
+      "w": 1920
+    }
+  },
+  "content_rating": {
+    "adult_only": false,
+    "rating": "12",
+    "system": "pegi"
+  },
+  "defaults": {
+    "fonts": {
+      "text": "Tajawal",
+      "title": "Cairo"
+    }
+  },
+  "detect": {
+    "recognize": {
+      "min_hits": 2,
+      "page": "dialogue",
+      "window_s": 20
+    },
+    "window": {
+      "exe": [
+        "Hollowkeep.exe"
+      ],
+      "title_re": [
+        "^Hollowkeep( -|$)"
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "areas.json",
+      "sha256": "c83010c804c905e0babb577ad592e2b4692943084a1ed3fab60aa9b4bc77ee42",
+      "size": 18
+    },
+    {
+      "path": "pages/pages.json",
+      "sha256": "be9af02c441bed4d75c6a68cc92230ed5e5f4f463260aa874b3e9d986059b6e6",
+      "size": 401
+    },
+    {
+      "path": "pages/dialogue.json",
+      "sha256": "a938948da20a9cede892ae513c6c502e81265b8de99e15ce10b3ee776d6a4068",
+      "size": 757
+    },
+    {
+      "path": "pages/inventory.json",
+      "sha256": "7c35b2831bd168ebea5aa6bf976ce34d609abb6e3173dbfc7261a14499a1cc22",
+      "size": 1374
+    },
+    {
+      "path": "images/templates/inv_header.png",
+      "sha256": "4c74ced3b2080049f97c68c85f4976944e5c8983b05363cf6c6036d3d9059d8e",
+      "size": 102
+    },
+    {
+      "path": "images/templates/advance.png",
+      "sha256": "d9a8603c44c12b3a21b7b05c5afa32121635edf88e79aa6d7edaf9fe36fdd8b8",
+      "size": 90
+    }
+  ],
+  "game": "hollowkeep",
+  "id": "c.alice.hollowkeep",
+  "license": {
+    "assets": "CC-BY-4.0",
+    "package": "MIT"
+  },
+  "min_core": "2.1.0",
+  "name": {
+    "en": "Hollowkeep"
+  },
+  "pages": "pages/pages.json",
+  "publisher_name": {
+    "en": "alice"
+  },
+  "requires": [
+    "capture_contract@1",
+    "areas@1",
+    "tier_d@1",
+    "core.readers@1",
+    "icons.platform@1"
+  ],
+  "schema": "1.0",
+  "source": {
+    "keying": "vt-key-v1",
+    "lang": "en",
+    "script": "latn"
+  },
+  "strings": {
+    "ui_namespaces": [
+      "ui.items"
+    ]
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,537 @@
+{
+  "$id": "vtpkg:schema/page.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "content_rect_by_variant": {
+      "additionalProperties": {
+        "maxItems": 4,
+        "minItems": 4,
+        "prefixItems": [
+          {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "maximum": 1,
+            "minimum": 0.005,
+            "type": "number"
+          },
+          {
+            "maximum": 1,
+            "minimum": 0.005,
+            "type": "number"
+          }
+        ],
+        "type": "array"
+      },
+      "introduced_in": "1.0",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]{1,24}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "dedupe_rows": {
+      "introduced_in": "1.0",
+      "type": "boolean"
+    },
+    "detect": {
+      "introduced_in": "1.0",
+      "x-checked-by": "vtpkg-validate",
+      "x-ext": "probe_tree"
+    },
+    "excludes": {
+      "introduced_in": "1.0",
+      "items": {
+        "pattern": "^[a-z0-9_]{1,40}$",
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "follow": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "end_when_dark": {
+          "introduced_in": "1.0",
+          "type": "boolean"
+        },
+        "hold_ms": {
+          "introduced_in": "1.0",
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "menu",
+            "hold"
+          ],
+          "introduced_in": "1.0"
+        },
+        "same": {
+          "additionalProperties": false,
+          "introduced_in": "1.0",
+          "properties": {
+            "by": {
+              "enum": [
+                "rect",
+                "capture"
+              ],
+              "introduced_in": "1.0"
+            },
+            "capture": {
+              "introduced_in": "1.0",
+              "pattern": "^[a-z0-9_]{1,40}$",
+              "type": "string"
+            },
+            "miss_ms": {
+              "introduced_in": "1.0",
+              "maximum": 5000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rects": {
+              "introduced_in": "1.0",
+              "items": {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 0.005,
+                    "type": "number"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 0.005,
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "maxItems": 8,
+              "type": "array"
+            },
+            "template_min": {
+              "anyOf": [
+                {
+                  "maximum": 0.99,
+                  "minimum": 0.5,
+                  "type": "number"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "pattern": "^-?[0-9]+/[1-9][0-9]*$",
+                  "type": "string"
+                }
+              ],
+              "introduced_in": "1.0",
+              "x-checked-by": "vtpkg-validate",
+              "x-range": "1/2..99/100"
+            },
+            "tol": {
+              "anyOf": [
+                {
+                  "maximum": 0.1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "pattern": "^-?[0-9]+/[1-9][0-9]*$",
+                  "type": "string"
+                }
+              ],
+              "introduced_in": "1.0",
+              "x-checked-by": "vtpkg-validate",
+              "x-range": "0..1/10"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "group": {
+      "introduced_in": "1.0",
+      "pattern": "^[a-z0-9_]{1,32}$",
+      "type": "string"
+    },
+    "id": {
+      "introduced_in": "1.0",
+      "pattern": "^[a-z0-9_]{1,40}$",
+      "type": "string"
+    },
+    "keep_areas": {
+      "introduced_in": "1.0",
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,32}$",
+        "type": "string"
+      },
+      "maxItems": 32,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "keep_if": {
+      "introduced_in": "1.0",
+      "maxLength": 48,
+      "type": "string"
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "takeover",
+            "takeover_menu",
+            "alongside",
+            "card",
+            "dialogue",
+            "detail"
+          ]
+        },
+        {
+          "pattern": "^widget:([a-z0-9_]{1,40}|\\*)$",
+          "type": "string"
+        }
+      ],
+      "introduced_in": "1.0"
+    },
+    "negative_cache_ms": {
+      "introduced_in": "1.0",
+      "maximum": 5000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "own_reader": {
+      "introduced_in": "1.0",
+      "items": {
+        "pattern": "^[a-z0-9_]{1,40}$",
+        "type": "string"
+      },
+      "maxItems": 8,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "parts": {
+      "introduced_in": "1.0",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "introduced_in": "1.0",
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "type": "string"
+          },
+          "own_reader": {
+            "introduced_in": "1.0",
+            "type": "boolean"
+          },
+          "slots": {
+            "introduced_in": "1.0",
+            "items": {
+              "x-checked-by": "vtpkg-validate",
+              "x-ext": "slot"
+            },
+            "maxItems": 24,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "placement": {
+      "enum": [
+        "under_text",
+        "above_text",
+        "above",
+        "below",
+        "right",
+        "left",
+        "over",
+        "custom"
+      ],
+      "introduced_in": "1.0"
+    },
+    "priority": {
+      "introduced_in": "1.0",
+      "maximum": 100,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "read": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "slots": {
+          "introduced_in": "1.0",
+          "items": {
+            "x-checked-by": "vtpkg-validate",
+            "x-ext": "slot"
+          },
+          "maxItems": 24,
+          "type": "array"
+        }
+      },
+      "required": [
+        "slots"
+      ],
+      "type": "object"
+    },
+    "reread_ms": {
+      "introduced_in": "1.0",
+      "maximum": 60000,
+      "minimum": 250,
+      "type": "integer"
+    },
+    "same": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "by": {
+          "enum": [
+            "rect",
+            "capture"
+          ],
+          "introduced_in": "1.0"
+        },
+        "capture": {
+          "introduced_in": "1.0",
+          "pattern": "^[a-z0-9_]{1,40}$",
+          "type": "string"
+        },
+        "miss_ms": {
+          "introduced_in": "1.0",
+          "maximum": 5000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rects": {
+          "introduced_in": "1.0",
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "maximum": 1,
+                "minimum": 0.005,
+                "type": "number"
+              },
+              {
+                "maximum": 1,
+                "minimum": 0.005,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "template_min": {
+          "anyOf": [
+            {
+              "maximum": 0.99,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "pattern": "^-?[0-9]+/[1-9][0-9]*$",
+              "type": "string"
+            }
+          ],
+          "introduced_in": "1.0",
+          "x-checked-by": "vtpkg-validate",
+          "x-range": "1/2..99/100"
+        },
+        "tol": {
+          "anyOf": [
+            {
+              "maximum": 0.1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "pattern": "^-?[0-9]+/[1-9][0-9]*$",
+              "type": "string"
+            }
+          ],
+          "introduced_in": "1.0",
+          "x-checked-by": "vtpkg-validate",
+          "x-range": "0..1/10"
+        }
+      },
+      "type": "object"
+    },
+    "settle": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "still_ms": {
+          "introduced_in": "1.0",
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wait_bg_not_mid": {
+          "introduced_in": "1.0",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "snap_to": {
+      "introduced_in": "1.0"
+    },
+    "suppressed_by": {
+      "introduced_in": "1.0",
+      "items": {
+        "anyOf": [
+          {
+            "pattern": "^widget:([a-z0-9_]{1,40}|\\*)$",
+            "type": "string"
+          },
+          {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "type": "string"
+          }
+        ]
+      },
+      "maxItems": 16,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "suppresses": {
+      "introduced_in": "1.0",
+      "items": {
+        "pattern": "^widget:([a-z0-9_]{1,40}|\\*)$",
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "switch": {
+      "introduced_in": "1.0",
+      "pattern": "^[a-z0-9_]{1,32}$",
+      "type": "string"
+    },
+    "tier": {
+      "enum": [
+        "declarative"
+      ],
+      "introduced_in": "1.0"
+    },
+    "type_scale": {
+      "introduced_in": "1.0",
+      "maximum": 3,
+      "minimum": 0.5,
+      "type": "number"
+    },
+    "variant_by": {
+      "introduced_in": "1.0"
+    }
+  },
+  "required": [
+    "id",
+    "tier",
+    "switch",
+    "kind",
+    "detect",
+    "read"
+  ],
+  "title": "VI Translator package file: page",
+  "type": "object"
+}

@@ -1,0 +1,464 @@
+{
+  "factors": {
+    "memory": 1.5,
+    "mt": 1.25,
+    "note": "proposed defaults; the owner sets them after R0",
+    "ocr_latency": 3.0,
+    "time": 1.0
+  },
+  "frames": 8,
+  "host": {
+    "arch": "x86_64",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "os": "windows",
+    "threads": 32
+  },
+  "kind": "vt-calibration",
+  "mt_chars_by_area": {
+    "__menu": 9
+  },
+  "rows": [
+    {
+      "budget_class": "Standard",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 4394.0,
+        "per_second": 16280.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "predicate",
+      "units_per_ms_budget": 32.561,
+      "units_per_ms_measured": 32.561
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 8788.0,
+        "per_second": 32561.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "predicate",
+      "units_per_ms_budget": 32.561,
+      "units_per_ms_measured": 32.561
+    },
+    {
+      "budget_class": "Standard",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 4430.0,
+        "per_second": 16415.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "dilation_flood",
+      "units_per_ms_budget": 32.83,
+      "units_per_ms_measured": 32.83
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 8860.0,
+        "per_second": 32830.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "dilation_flood",
+      "units_per_ms_budget": 32.83,
+      "units_per_ms_measured": 32.83
+    },
+    {
+      "budget_class": "Standard",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 843.0,
+        "per_second": 3124.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "levenshtein_cell",
+      "units_per_ms_budget": 6.248,
+      "units_per_ms_measured": 6.248
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 1686.0,
+        "per_second": 6248.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "levenshtein_cell",
+      "units_per_ms_budget": 6.248,
+      "units_per_ms_measured": 6.248
+    },
+    {
+      "budget_class": "Standard",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 120.0,
+        "per_second": 448.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "resize_encode",
+      "units_per_ms_budget": 0.896,
+      "units_per_ms_measured": 0.896
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 241.0,
+        "per_second": 896.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "resize_encode",
+      "units_per_ms_budget": 0.896,
+      "units_per_ms_measured": 0.896
+    },
+    {
+      "budget_class": "Standard",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 243.0,
+        "per_second": 904.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "upscale",
+      "units_per_ms_budget": 1.808,
+      "units_per_ms_measured": 1.808
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "pkg/int-p1c@053904e",
+      "device_class": "desktop",
+      "emulator_profile": "host-windows",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T08:30:49Z",
+      "memory_cap_mb": 628.213,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 418.809,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 3.705,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 487.0,
+        "per_second": 1808.0
+      },
+      "safety_factor": 1.0,
+      "source_set": "main",
+      "step_family": "upscale",
+      "units_per_ms_budget": 1.808,
+      "units_per_ms_measured": 1.808
+    }
+  ],
+  "step_ms_p95": 269.906,
+  "v": 1
+}

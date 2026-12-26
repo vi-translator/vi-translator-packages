@@ -1,0 +1,12 @@
+{
+  "catalog": ">=1.0.0 <2.0.0",
+  "direction": "rtl",
+  "game": "hollowkeep",
+  "inherits": null,
+  "lang": "ar",
+  "license": "LicenseRef-vt-translation-notice",
+  "max_status": "reviewed",
+  "series": "hkeepser0001",
+  "version": 2,
+  "vtlp": 2
+}

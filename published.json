@@ -1,0 +1,6 @@
+{
+ "kind": "published",
+ "about": "What the last signed release published (written by the owner after publish.yml succeeds; informative only: clients trust the signed index, not this file).",
+ "source_commit": null,
+ "seq": 0
+}

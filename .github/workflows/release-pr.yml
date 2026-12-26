@@ -1,0 +1,295 @@
+# release-pr: opens or updates the Release PR from staging to main (design 10.3, 10.4 steps 2 and 5;
+# plan L30).
+#
+# Daily and on demand, from main only; names no signing environment. Three jobs:
+# - `summary` (no secret): the pinned vtpkg computes `release-summary --profile games` between the
+#   last signed source_commit (the published /v2/index.json) and the tree main would have after
+#   merging the head (read as data: git blobs written out, no build, no hooks), with GitHub's record of
+#   the PRs merged in that range, and writes the back-translation sample.
+# - `mt` (environment `release-mt`, main only; the owner's MT key, not a signing secret): machine
+#   back-translation of the sample, text only. No key or no URL: the summary says "MT: (not run)".
+# - `pr`: recomputes the same summary with the back-translations and opens or updates the PR. A new
+#   head recomputes it and clears every tick; release-check.yml and `vtpkg publish` recompute the
+#   flagged items and refuse anything else. The summary names its head (`Release head:`): until this
+#   job writes a new summary, a push to the head makes release-check and publish refuse the old ticks.
+#
+# `takedown` input: head is that branch (`takedown/<name>`, cut from main), so the Release PR carries
+# only its change. Nothing to release and the published index expiring within 10 days: a
+# content-free re-sign PR from `release/resign-<date>`, an empty commit on main made through the API.
+name: release-pr
+
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+    inputs:
+      takedown:
+        description: 'Takedown branch cut from main (takedown/<name>); empty for the normal Release PR from staging'
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
+env:
+  PUBLISHED: https://raw.githubusercontent.com/vi-translator/vi-translator-packages/published/v2
+  RESIGN_DAYS: 10
+
+jobs:
+  summary:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      head_ref: ${{ steps.s.outputs.head_ref }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: vtpkg, as pinned on main (tools/vtpkg.lock, hash checked)
+        run: |
+          set -euo pipefail
+          git show "$GITHUB_SHA:tools/vtpkg.lock" > "$RUNNER_TEMP/vtpkg.lock"
+          val() { sed -n "s/^$1=//p" "$RUNNER_TEMP/vtpkg.lock" | head -n 1; }
+          version=$(val version); url=$(val url); sha=$(val sha256)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::vtpkg.lock: bad version"; exit 1; }
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-linux" ] \
+            || { echo "::error::vtpkg.lock: url is not the vtpkg-v$version release of vi-translator-packages"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/vtpkg-bin/vtpkg"
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+      - name: Summary and back-translation sample
+        id: s
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAKEDOWN: ${{ inputs.takedown }}
+        run: |
+          set -euo pipefail
+          materialize() {
+            mkdir -p "$2"
+            git ls-tree -r -z --full-tree "$1" | while IFS= read -r -d '' line; do
+              path=${line#*$'\t'}
+              read -r _ type obj <<< "${line%%$'\t'*}"
+              mkdir -p "$2/$(dirname "$path")"
+              case "$type" in
+                blob) git cat-file blob "$obj" > "$2/$path" ;;
+                commit) printf 'submodule %s\n' "$obj" > "$2/$path" ;;
+              esac
+            done
+          }
+          # GitHub's record of the PRs merged in the range: number, author and merger ids, approvals
+          prs_json() {
+            echo '[]' > "$1"; shift
+            for c in $(git rev-list --max-count=2000 "$@"); do
+              pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$c/pulls" --jq "[.[] | select(.merged_at != null and .merge_commit_sha == \"$c\")] | first | .number // empty")
+              [ -n "$pr" ] || continue
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" > "$RUNNER_TEMP/p.json"
+              gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews" | jq -s 'add // []' > "$RUNNER_TEMP/r.json"
+              jq --slurpfile p "$RUNNER_TEMP/p.json" --slurpfile r "$RUNNER_TEMP/r.json" --arg c "$c" \
+                '. + [{number: $p[0].number, author: $p[0].user.id, merged_by: $p[0].merged_by.id, merge_commit: $c,
+                       approvals: ([$r[0][] | select(.user.id != null)] | group_by(.user.id) | map(last) | map(select(.state == "APPROVED")) | map(.user.id))}]' \
+                "$PRS_OUT" > "$RUNNER_TEMP/prs.tmp" && mv "$RUNNER_TEMP/prs.tmp" "$PRS_OUT"
+            done
+          }
+          code=$(curl -sS --proto '=https' -o "$RUNNER_TEMP/index.json" -w '%{http_code}' "$PUBLISHED/index.json")
+          base_commit=""; expires=""
+          case "$code" in
+            200) base_commit=$(jq -er '.source_commit | strings' "$RUNNER_TEMP/index.json")
+                 expires=$(jq -er '.expires | strings' "$RUNNER_TEMP/index.json")
+                 git cat-file -e "$base_commit^{commit}" || { echo "::error::source_commit $base_commit is not in this repo"; exit 1; } ;;
+            404) echo "::notice::nothing published yet: the first Release PR covers the whole tree" ;;
+            *) echo "::error::cannot read the published index.json (HTTP $code)"; exit 1 ;;
+          esac
+          head_ref=staging
+          if [ -n "$TAKEDOWN" ]; then
+            [[ $TAKEDOWN =~ ^takedown/[A-Za-z0-9._-]+$ ]] || { echo "::error::takedown branch must be takedown/<name>"; exit 1; }
+            head_ref=$TAKEDOWN
+            git merge-base --is-ancestor origin/main "origin/$head_ref" || { echo "::error::$head_ref is not cut from the current main"; exit 1; }
+          fi
+          git rev-parse -q --verify "refs/remotes/origin/$head_ref" > /dev/null || { echo "::error::branch $head_ref does not exist (the owner creates staging)"; exit 1; }
+          tree=$(git merge-tree --write-tree origin/main "origin/$head_ref" | head -n 1) \
+            || { echo "::error::$head_ref does not merge cleanly into main; merge main into it first"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/base" "$RUNNER_TEMP/out"
+          [ -z "$base_commit" ] || materialize "$base_commit" "$RUNNER_TEMP/base"
+          materialize "$tree" "$RUNNER_TEMP/head"
+          export PRS_OUT="$RUNNER_TEMP/out/prs.json"
+          if [ -n "$base_commit" ]; then prs_json "$PRS_OUT" "origin/$head_ref" origin/main "^$base_commit"; else prs_json "$PRS_OUT" "origin/$head_ref" origin/main; fi
+          vtpkg release-summary "$RUNNER_TEMP/base" "$RUNNER_TEMP/head" --profile games --prs "$PRS_OUT" \
+            --sample-out "$RUNNER_TEMP/out/sample.jsonl" > "$RUNNER_TEMP/out/summary.md"
+          printf '%s\n' "base_commit=$base_commit" "expires=$expires" "tree=$tree" "head_ref=$head_ref" > "$RUNNER_TEMP/out/state.env"
+          echo "head_ref=$head_ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-sample
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+
+  mt:
+    if: github.ref == 'refs/heads/main'
+    needs: summary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release-mt
+    permissions:
+      actions: read
+    steps:
+      - name: Machine back-translation of the sample (text only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MT_URL: ${{ secrets.MT_URL }}
+          MT_API_KEY: ${{ secrets.MT_API_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/in" "$RUNNER_TEMP/mt"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n release-sample -D "$RUNNER_TEMP/in"
+          : > "$RUNNER_TEMP/mt/bt.jsonl"
+          if [ -z "${MT_URL:-}" ] || [ -z "${MT_API_KEY:-}" ]; then
+            echo "::notice::release-mt has no MT_URL / MT_API_KEY (owner step): no back-translations"; exit 0
+          fi
+          [[ $MT_URL =~ ^https:// ]] || { echo "::error::MT_URL must be https"; exit 1; }
+          # one request per line: {"text","source","target":"en"} -> {"text"}; nothing else is sent
+          while IFS= read -r line; do
+            req=$(jq -c '{text: .text, source: .lang, target: "en"}' <<< "$line")
+            back=$(curl -fsS --proto '=https' --max-time 20 -H "Authorization: Bearer $MT_API_KEY" -H 'Content-Type: application/json' \
+                     --data-binary "$req" "$MT_URL" | jq -r '.text // empty') || back=""
+            jq -c --arg back "$back" '{lang, id, back: $back}' <<< "$line" >> "$RUNNER_TEMP/mt/bt.jsonl"
+          done < "$RUNNER_TEMP/in/sample.jsonl"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-mt
+          path: ${{ runner.temp }}/mt
+          retention-days: 3
+
+  pr:
+    if: github.ref == 'refs/heads/main'
+    needs: [summary, mt]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # only for the content-free re-sign branch, made through the API
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: vtpkg, as pinned on main (tools/vtpkg.lock, hash checked)
+        run: |
+          set -euo pipefail
+          git show "$GITHUB_SHA:tools/vtpkg.lock" > "$RUNNER_TEMP/vtpkg.lock"
+          val() { sed -n "s/^$1=//p" "$RUNNER_TEMP/vtpkg.lock" | head -n 1; }
+          version=$(val version); url=$(val url); sha=$(val sha256)
+          case "$version $url $sha" in *OWNER-TO-FILL*) echo "::error::tools/vtpkg.lock is not filled in yet (owner step)"; exit 1;; esac
+          [[ $sha =~ ^[0-9a-f]{64}$ ]] || { echo "::error::vtpkg.lock: bad sha256"; exit 1; }
+          [ "$url" = "https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v$version/vtpkg-x86_64-linux" ] \
+            || { echo "::error::vtpkg.lock: url is not the vtpkg-v$version release of vi-translator-packages"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vtpkg-bin"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/vtpkg-bin/vtpkg" "$url"
+          echo "$sha  $RUNNER_TEMP/vtpkg-bin/vtpkg" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/vtpkg-bin/vtpkg"
+          echo "$RUNNER_TEMP/vtpkg-bin" >> "$GITHUB_PATH"
+      - name: Open or update the Release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          materialize() {
+            mkdir -p "$2"
+            git ls-tree -r -z --full-tree "$1" | while IFS= read -r -d '' line; do
+              path=${line#*$'\t'}
+              read -r _ type obj <<< "${line%%$'\t'*}"
+              mkdir -p "$2/$(dirname "$path")"
+              case "$type" in
+                blob) git cat-file blob "$obj" > "$2/$path" ;;
+                commit) printf 'submodule %s\n' "$obj" > "$2/$path" ;;
+              esac
+            done
+          }
+          mkdir -p "$RUNNER_TEMP/in" "$RUNNER_TEMP/mt"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n release-sample -D "$RUNNER_TEMP/in"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n release-mt -D "$RUNNER_TEMP/mt"
+          val() { sed -n "s/^$1=//p" "$RUNNER_TEMP/in/state.env" | head -n 1; }
+          base_commit=$(val base_commit); expires=$(val expires); tree=$(val tree); head_ref=$(val head_ref)
+          [[ $tree =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad state"; exit 1; }
+          [[ -z $base_commit || $base_commit =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad state"; exit 1; }
+          # the tree must still be what main + head make now (no push in between)
+          now=$(git merge-tree --write-tree origin/main "origin/$head_ref" | head -n 1)
+          [ "$now" = "$tree" ] || { echo "::error::$head_ref or main moved while the summary ran; the next run picks it up"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/base"
+          [ -z "$base_commit" ] || materialize "$base_commit" "$RUNNER_TEMP/base"
+          materialize "$tree" "$RUNNER_TEMP/head"
+          vtpkg release-summary "$RUNNER_TEMP/base" "$RUNNER_TEMP/head" --profile games --prs "$RUNNER_TEMP/in/prs.json" \
+            --mt "$RUNNER_TEMP/mt/bt.jsonl" > "$RUNNER_TEMP/summary.md"
+          changed=$(grep -c '^| \(add\|change\|remove\) |' "$RUNNER_TEMP/summary.md" || true)
+          kind=Release
+          case "$head_ref" in takedown/*) kind=Takedown ;; esac
+
+          if [ "$changed" -eq 0 ] && [ "$kind" = Release ]; then
+            if [ -z "$expires" ]; then echo "nothing to release"; exit 0; fi
+            left=$(( ( $(date -u -d "$expires" +%s) - $(date -u +%s) ) / 86400 ))
+            if [ "$left" -gt "$RESIGN_DAYS" ]; then echo "nothing to release; the index expires in $left days"; exit 0; fi
+            open=$(gh pr list --base main --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("release/resign-"))] | length')
+            if [ "$open" -gt 0 ]; then echo "a re-sign PR is already open"; exit 0; fi
+            head_ref="release/resign-$(date -u +%Y%m%d)"; kind=Re-sign
+            main_sha=$(git rev-parse origin/main)
+            commit=$(gh api "repos/$GITHUB_REPOSITORY/git/commits" -f message="Re-sign: no content change (the index expires in $left days)" \
+                       -f tree="$(git rev-parse 'origin/main^{tree}')" -f "parents[]=$main_sha" --jq .sha)
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$head_ref" -f sha="$commit" > /dev/null
+          fi
+          # The summary names the head it is for: release-check and `vtpkg publish` refuse a body written
+          # for another head, so a push after this summary (or after the owner's ticks) needs this job
+          # again, which clears every tick (design T93; plan L37).
+          if [ "$kind" = Re-sign ]; then head_sha=$commit; else head_sha=$(git rev-parse "origin/$head_ref"); fi
+          [[ $head_sha =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad head"; exit 1; }
+          vtpkg release-summary "$RUNNER_TEMP/base" "$RUNNER_TEMP/head" --profile games --prs "$RUNNER_TEMP/in/prs.json"             --mt "$RUNNER_TEMP/mt/bt.jsonl" --head "$head_sha" > "$RUNNER_TEMP/summary.md"
+
+          marker="<!-- vt-release base=${base_commit:-none} tree=$tree head=$head_ref sha=$head_sha -->"
+          {
+            echo "$marker"
+            echo "**$kind PR** \`$head_ref\` → \`main\`. Last signed source_commit: \`${base_commit:-none}\`."
+            echo
+            echo "Merging is the approval: \`publish.yml\` runs \`vtpkg publish\` on the merge, which recomputes this summary and signs only if every flagged item below is ticked by the owner and nothing else is."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+          } > "$RUNNER_TEMP/body.md"
+          # Over GitHub's body limit (a new game's full diffs are): the diff sections are left out of
+          # the body, in this order, and the full summary is this run's `release-summary-full` artifact,
+          # named by its sha256. Every flagged item stays in the body; release-check and vtpkg publish
+          # check the ticks against the recomputed summary either way.
+          full_sha=$(sha256sum "$RUNNER_TEMP/summary.md" | cut -d' ' -f1)
+          for drop in "### Layout, page, terms, detect and catalog diffs" "### Files"; do
+            [ "$(wc -c < "$RUNNER_TEMP/body.md")" -gt 65000 ] || break
+            awk -v drop="$drop" -v sha="$full_sha" -v run="$GITHUB_RUN_ID" '
+              /^### / { skip = ($0 == drop) || (index($0, drop " ") == 1)
+                        if (skip) { print; print ""; print "_Left out: over the PR body limit. Full text: artifact `release-summary-full` of run " run ", summary.md sha256 `" sha "`._"; print ""; next } }
+              !skip' "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/body.tmp" && mv "$RUNNER_TEMP/body.tmp" "$RUNNER_TEMP/body.md"
+          done
+          if [ "$(wc -c < "$RUNNER_TEMP/body.md")" -gt 65000 ]; then
+            echo "::error::the summary is larger than a PR body allows even without its diffs; split the release"; exit 1
+          fi
+          pr=$(gh pr list --base main --head "$head_ref" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            gh pr create --base main --head "$head_ref" --title "$kind: $(date -u +%Y-%m-%d)" --body-file "$RUNNER_TEMP/body.md"
+          elif grep -Fqx -- "$marker" <<< "$(gh pr view "$pr" --json body --jq .body)"; then
+            echo "Release PR #$pr is current; the owner's ticks stay"
+          else
+            gh pr edit "$pr" --body-file "$RUNNER_TEMP/body.md"
+            echo "Release PR #$pr recomputed; every tick is cleared"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-summary-full
+          path: ${{ runner.temp }}/summary.md
+          retention-days: 90

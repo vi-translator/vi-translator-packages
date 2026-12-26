@@ -1,0 +1,8 @@
+{"total_count": 3, "environments": [
+  {"name": "catalog", "can_admins_bypass": false, "protection_rules": [{"type": "branch_policy"}],
+   "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}},
+  {"name": "timestamp", "can_admins_bypass": false, "protection_rules": [{"type": "branch_policy"}],
+   "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}},
+  {"name": "release-mt", "can_admins_bypass": false, "protection_rules": [{"type": "branch_policy"}],
+   "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+]}

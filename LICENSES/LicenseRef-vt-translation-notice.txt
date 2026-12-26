@@ -1,0 +1,10 @@
+Translation notice (DRAFT, owner to review)
+
+The translations in games/*/langs/ are fan translations of text shown by the games they describe.
+They are provided for players' personal use with VI Translator. The games, their names, logos and
+original text belong to their respective owners; this repository is not affiliated with or endorsed
+by them. Each game's original-language catalog (games/*/strings/) holds only short identifying
+excerpts needed to match on-screen text, not the game's script.
+
+A rights holder who wants material removed can open a report (Reason: ip) or contact the owner as
+described in README.md; confirmed requests are taken down through a signed release (design 10.6).

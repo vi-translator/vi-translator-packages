@@ -1,0 +1,68 @@
+{
+  "binding": {
+    "area_frac": "4/5x59/500",
+    "memo_sweep_ms": [
+      "floor",
+      1000,
+      1200,
+      1500,
+      2000,
+      2500,
+      3000,
+      4000
+    ],
+    "memo_variant": "min_interval_ms added to the read memo; 'floor' is the recipe as written (250 ms)",
+    "params": {
+      "max_bands": 4,
+      "passes": [
+        "brightest",
+        "white_or_colour",
+        "outlined"
+      ]
+    }
+  },
+  "caveats": [
+    "Profiling ran on emulators (Phase 0 rule: no real devices); the reference-device runs of §6.6 are still to do.",
+    "The host was loaded while the tables were measured (int-corpus-notes: 72-91%; desktop table: a 24 h fuzz batch was running). Re-run on an idle host before filing.",
+    "8 frames (clip01 0-4 s) per table; the calibration table is to be published from a longer GTA set and the non-GTA set (q47 open).",
+    "OCR latency in every table is the host record pass's (ocr_source: host): no device OCR build yet, so the four classes show the same OCR numbers and ocr_throughput is not per device.",
+    "The safety factors are the proposed defaults; the owner sets them after R0.",
+    "The static check uses vt-budget's class params, which are PLACEHOLDER_R0 until the calibration table replaces them.",
+    "The cost report covers the subtitle binding only: screen_chat and the hub map read use heavy steps whose costs are PLACEHOLDER_R0 and core.recipes (L09) is not on this core ref."
+  ],
+  "core_ref": "pkg/p4-gaps@764ef9c",
+  "generator": "tools/evidence/grant_evidence.py",
+  "kind": "vt-grant-evidence-inputs",
+  "labels": {
+    "frames": 870,
+    "label_fps": 2,
+    "labels_sha256": "486ee31b1791e5b22a2f414ccc80203b5c66aec8bddfdd520a33e5d3fcb8268b",
+    "summary_sha256": "c5fb1eec1bf77bd4d3d23053e0c685eb261017d3288c0134d4f881026163bb78"
+  },
+  "package": "vt.gta6",
+  "recipe": {
+    "sha256": "a79010e3d3b276f3f7aa0b9868c390a6ddd69a7bb0cce34e48c04a60449b16e5",
+    "source": "core crates/vtpkg-validate/schema/examples/subtitle_stack@1.recipe.json, frozen at tools/evidence/frozen/recipes/ (the §4.6.9 example; not yet core.recipes/subtitle_stack@1)"
+  },
+  "reproduce": "python tools/evidence/grant_evidence.py check --vtpkg <pinned vtpkg> (same arguments as build; evidence.yml runs it without the private labels summary)",
+  "tables": {
+    "desktop": {
+      "copy": "profiling/desktop.table.json",
+      "sha256": "c47147887f8970096aa63f61de5ac9d252dc177c1568bc6c3b41aa22d10c30d5"
+    },
+    "low": {
+      "copy": "profiling/low.table.json",
+      "sha256": "48ddcae85d3cf4bbaa7299a99acf65371b290d19f78e8902640b4b96adbd522e"
+    },
+    "phone": {
+      "copy": "profiling/phone.table.json",
+      "sha256": "0544796a9261139560ed7f152ecbd40cd98730eaa43420ba3a518f79e3a53474"
+    },
+    "tv": {
+      "copy": "profiling/tv.table.json",
+      "sha256": "4daf9e987f3e8dcb9a2a3ac5d03fda63a4b49290e4e84b239b18f5ff16af9cb3"
+    }
+  },
+  "v": 1,
+  "version": "1.0.0"
+}

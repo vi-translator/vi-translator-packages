@@ -1,0 +1,98 @@
+{
+  "$id": "vtpkg:schema/terms.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "lex_keys": {
+      "additionalProperties": {
+        "enum": [
+          "plain",
+          "hashed"
+        ]
+      },
+      "introduced_in": "1.0",
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,23}(\\.[a-z0-9_]{1,24}){0,2}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "ocr_fixes": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "contractions": {
+          "introduced_in": "1.0",
+          "pattern": "^builtin:(en_clean@1|en_contractions@1|en_glue@1|colon_name@1|names@1)$",
+          "type": "string"
+        },
+        "junk": {
+          "introduced_in": "1.0",
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "ok": {
+          "introduced_in": "1.0",
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "words": {
+          "additionalProperties": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "introduced_in": "1.0",
+          "maxProperties": 256,
+          "propertyNames": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "ocr_quirks": {
+      "additionalProperties": false,
+      "introduced_in": "1.0",
+      "properties": {
+        "instruction_glow": {
+          "introduced_in": "1.0",
+          "type": "boolean"
+        },
+        "phone_scroll_fragments": {
+          "introduced_in": "1.0",
+          "type": "boolean"
+        },
+        "question_as_zero": {
+          "introduced_in": "1.0",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "protected": {
+      "introduced_in": "1.0",
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "maxItems": 64,
+      "type": "array"
+    }
+  },
+  "title": "VI Translator package file: terms",
+  "type": "object"
+}

@@ -1,0 +1,121 @@
+{
+  "$id": "vtpkg:schema/styles.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "colours": {
+      "additionalProperties": {
+        "pattern": "^#[0-9A-Fa-f]{6}$",
+        "type": "string"
+      },
+      "introduced_in": "1.0",
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]{1,32}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "styles": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "bg_color": {
+            "introduced_in": "1.0",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
+          },
+          "bg_opacity": {
+            "introduced_in": "1.0",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "bold": {
+            "introduced_in": "1.0",
+            "type": "boolean"
+          },
+          "font": {
+            "description": "Font",
+            "introduced_in": "1.0",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "font_family": {
+            "description": "Font",
+            "introduced_in": "1.0",
+            "type": "string",
+            "x-checked-by": "vtpkg-validate"
+          },
+          "font_size": {
+            "introduced_in": "1.0",
+            "maximum": 96,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "keep_colors": {
+            "introduced_in": "1.0",
+            "type": "boolean"
+          },
+          "line_height": {
+            "introduced_in": "1.0",
+            "maximum": 2.2,
+            "minimum": 1,
+            "type": "number"
+          },
+          "outline": {
+            "introduced_in": "1.0",
+            "maximum": 4,
+            "minimum": 0,
+            "type": "number"
+          },
+          "outline_color": {
+            "introduced_in": "1.0",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
+          },
+          "outline_width": {
+            "introduced_in": "1.0",
+            "maximum": 4,
+            "minimum": 0,
+            "type": "number"
+          },
+          "padding": {
+            "introduced_in": "1.0",
+            "maximum": 30,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "radius": {
+            "introduced_in": "1.0",
+            "maximum": 30,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "shadow": {
+            "introduced_in": "1.0",
+            "type": "boolean"
+          },
+          "text_color": {
+            "introduced_in": "1.0",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "introduced_in": "1.0",
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]{1,32}$",
+        "type": "string"
+      },
+      "type": "object"
+    }
+  },
+  "title": "VI Translator package file: styles",
+  "type": "object"
+}

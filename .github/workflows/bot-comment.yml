@@ -1,0 +1,73 @@
+# bot-comment: posts check.yml's summary on the PR (design 10.3; plan L30).
+#
+# Runs via workflow_run with **no checkout** and no git: it downloads only the sanitised JSON summary
+# artifact of the finished check run, renders it with jq (every contributor string inside a fenced
+# code block, with markdown, backticks and @ escaped again here), lists the core re-encoded render
+# thumbnails as artifacts of that run (never remote URLs), and comments. The PR number must match
+# the run's own pull request. No secret but the token, which may comment only.
+name: bot-comment
+
+on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Download the summary artifact (data only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/s"
+          if ! gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n check-summary -D "$RUNNER_TEMP/s"; then
+            echo "::notice::no summary artifact (the check stopped early)"; exit 0
+          fi
+          [ -f "$RUNNER_TEMP/s/summary.json" ] || { echo "::notice::no summary.json"; exit 0; }
+          [ "$(wc -c < "$RUNNER_TEMP/s/summary.json")" -le 262144 ] || { echo "::error::summary.json is too large"; exit 1; }
+
+      - name: Render and post
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_PRS: ${{ toJSON(github.event.workflow_run.pull_requests) }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          s="$RUNNER_TEMP/s/summary.json"
+          [ -f "$s" ] || exit 0
+          pr=$(jq -er '.pr | numbers' "$s")
+          jq -e --argjson pr "$pr" 'any(.[]; .number == $pr)' <<< "$RUN_PRS" > /dev/null \
+            || { echo "::error::the summary names PR $pr, which is not the run's pull request"; exit 1; }
+          jq -r --arg run "$RUN_ID" --arg concl "$CONCLUSION" '
+            # backtick, @, <, >, [, ], backslash dropped; C0/C1 controls, zero-width and bidi controls -> "?"
+            def esc: tostring | explode
+              | map(select(. != 96 and . != 64 and . != 60 and . != 62 and . != 91 and . != 93 and . != 92)
+                    | if . < 32 or (. >= 127 and . < 160) or (. >= 8203 and . <= 8207) or (. >= 8234 and . <= 8238) or (. >= 8288 and . <= 8297)
+                      then 63 else . end)
+              | implode | .[0:300];
+            def block(xs): "```text\n" + ([xs[] | "| " + esc] | join("\n")) + "\n```";
+            "### check: \($concl | esc)\n",
+            "Risk labels and who must approve:\n",
+            block([.labels | to_entries[] | "\(.key): \(.value | length) reason(s)"]),
+            (if (.approvals | length) > 0 then "\n" + block([.approvals | to_entries[] | "\(.key) -> \(.value | tojson)"]) else "" end),
+            "\nStrings changed per language:\n",
+            block([.strings | to_entries[] | "\(.key): +\(.value.added) ~\(.value.changed) -\(.value.removed)"]),
+            "\nSize delta: \(.size_delta_bytes) bytes. Cost: \(.cost_delta | esc).\n",
+            (if (.new_images | length) > 0 then "New or changed images (review the re-encoded thumbnails in run \($run) artifacts):\n" + block(.new_images) else "" end),
+            (if (.emoji_refs | length) > 0 then "\nEmoji refs:\n" + block(.emoji_refs) else "" end),
+            (if (.grants | length) > 0 then "\nGrants requested (owner decides from reproduced evidence, evidence.yml):\n" + block([.grants[] | "\(.manifest): \(.requests_grants)"]) else "" end),
+            (if (.flagged_lines | length) > 0 then "\nFlagged lines (8.8 detector):\n" + block([.flagged_lines[] | "\(.lang) \(.id): \(.kinds | join(","))"]) else "" end),
+            (if (.renders | length) > 0 then "\nHelp-overlay renders: \(.renders | length) in the check-summary artifact of run \($run)." else "" end)
+          ' "$s" > "$RUNNER_TEMP/comment.md"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null

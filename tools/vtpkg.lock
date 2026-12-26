@@ -1,0 +1,20 @@
+# tools/vtpkg.lock: the vtpkg release every games workflow runs (design 8.3, 10.1, 10.3, 10.4).
+#
+# Each workflow downloads `url` (Linux jobs) or `url_windows` (check.yml's Windows job), checks it
+# against `sha256` / `sha256_windows` and only then runs it. The lock a workflow trusts is the one
+# already on the base (check and release-check read the PR's base, publish reads the merge's first
+# parent), so a change of pin is a flagged Release PR item and only applies from the next release.
+#
+# The binaries are a release of this repository, vtpkg-v<version>, built from the core's sources with
+# vtpkg/build-reproducible.sh (Linux) and the same profile on Windows. The values of that release:
+#   version         the crate version, x.y.z
+#   url             https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v<version>/vtpkg-x86_64-linux
+#   sha256          the hash in the release's vtpkg.sha256 (64 lowercase hex characters)
+#   url_windows     https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v<version>/vtpkg-x86_64-windows.exe
+#   sha256_windows  the Windows binary's hash from the same release
+# A value left at OWNER-TO-FILL stops every workflow that needs vtpkg (fails closed).
+version=0.1.0
+url=https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v0.1.0/vtpkg-x86_64-linux
+sha256=c75986203113e82d3d029fcf5c8c6e4ebacac9e6a1e73b46d42afda1f094d7f6
+url_windows=https://github.com/vi-translator/vi-translator-packages/releases/download/vtpkg-v0.1.0/vtpkg-x86_64-windows.exe
+sha256_windows=674e3c4cba559a5c05c214f16dfa945d41eab4d4c92e151934c071685a2f21f5

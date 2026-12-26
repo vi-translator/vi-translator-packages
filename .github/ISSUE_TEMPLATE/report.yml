@@ -1,0 +1,54 @@
+# Report a package or a line (design 10.6). The owner reviews each report; a confirmed one becomes a
+# takedown (`vtpkg revoke`, `revoke-lines` or `revoke-blob` on a takedown/* branch, then a Release PR).
+name: Report a package or a line
+description: A translation, image or package that breaks the rules, infringes rights, or is unsafe.
+title: "Report: "
+labels: [report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste personal information, screenshots with gamertags or notifications, or
+        copyrighted text beyond what identifies the problem. For a security problem use the private
+        advisory link instead.
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Reason
+      options:
+        - policy (offensive, misleading or unsafe content)
+        - ip (copyright or trademark)
+        - security (a package that misbehaves or tracks people)
+        - author_request (I am the author and want it removed)
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Package id
+      description: As shown in the app (Settings, Packages), for example `vt.mygame` or `vt.mygame~dlc`.
+      placeholder: vt.mygame
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.2.0
+  - type: input
+    id: line
+    attributes:
+      label: Line id (for a translation)
+      description: The language and line id, for example `fr ui.menu.start`.
+  - type: textarea
+    id: text
+    attributes:
+      label: What is wrong (optional)
+      description: Short. Quote only what identifies the problem.
+  - type: checkboxes
+    id: good-faith
+    attributes:
+      label: Confirmation
+      options:
+        - label: I believe this report is accurate and made in good faith.
+          required: true

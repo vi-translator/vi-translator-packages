@@ -1,0 +1,5 @@
+{
+ "kind": "reviewers",
+ "about": "Language reviewers (design 10.2): {\"github_user_id\": N, \"langs\": [\"<lang>\"]}. A `reviewed` status needs approval of the staging PR by a reviewer listed here for that language who is not the PR's author; `vtpkg publish` lowers other `reviewed` lines to `community`. Promotions are never automatic (reviewer-promotions.yml only suggests them). Only the owner edits this file.",
+ "reviewers": []
+}

@@ -1,0 +1,594 @@
+{
+  "emulator_run": {
+    "avd_config": {
+      "abi.type": "x86_64",
+      "hw.accelerometer": "yes",
+      "hw.accelerometer_uncalibrated": "yes",
+      "hw.arc": "false",
+      "hw.audioInput": "yes",
+      "hw.audioOutput": "yes",
+      "hw.battery": "yes",
+      "hw.camera.back": "emulated",
+      "hw.camera.back.orientation": "90",
+      "hw.camera.front": "none",
+      "hw.camera.front.orientation": "90",
+      "hw.cpu.arch": "x86_64",
+      "hw.cpu.ncore": "2",
+      "hw.dPad": "no",
+      "hw.device.hash2": "MD5:914a6a50cd5dbc5e6c0c5ec988ac20fa",
+      "hw.device.manufacturer": "Google",
+      "hw.device.name": "pixel",
+      "hw.display1.density": "0",
+      "hw.display1.flag": "0",
+      "hw.display1.height": "0",
+      "hw.display1.width": "0",
+      "hw.display1.xOffset": "-1",
+      "hw.display1.yOffset": "-1",
+      "hw.display2.density": "0",
+      "hw.display2.flag": "0",
+      "hw.display2.height": "0",
+      "hw.display2.width": "0",
+      "hw.display2.xOffset": "-1",
+      "hw.display2.yOffset": "-1",
+      "hw.display3.density": "0",
+      "hw.display3.flag": "0",
+      "hw.display3.height": "0",
+      "hw.display3.width": "0",
+      "hw.display3.xOffset": "-1",
+      "hw.display3.yOffset": "-1",
+      "hw.displayRegion.0.1.height": "0",
+      "hw.displayRegion.0.1.width": "0",
+      "hw.displayRegion.0.1.xOffset": "-1",
+      "hw.displayRegion.0.1.yOffset": "-1",
+      "hw.displayRegion.0.2.height": "0",
+      "hw.displayRegion.0.2.width": "0",
+      "hw.displayRegion.0.2.xOffset": "-1",
+      "hw.displayRegion.0.2.yOffset": "-1",
+      "hw.displayRegion.0.3.height": "0",
+      "hw.displayRegion.0.3.width": "0",
+      "hw.displayRegion.0.3.xOffset": "-1",
+      "hw.displayRegion.0.3.yOffset": "-1",
+      "hw.gltransport": "pipe",
+      "hw.gltransport.asg.dataRingSize": "32768",
+      "hw.gltransport.asg.writeBufferSize": "1048576",
+      "hw.gltransport.asg.writeStepSize": "4096",
+      "hw.gltransport.drawFlushInterval": "800",
+      "hw.gps": "yes",
+      "hw.gpu.enabled": "yes",
+      "hw.gpu.mode": "swiftshader_indirect",
+      "hw.gsmModem": "yes",
+      "hw.gyroscope": "yes",
+      "hw.hotplug_multi_display": "no",
+      "hw.initialOrientation": "portrait",
+      "hw.keyboard": "yes",
+      "hw.keyboard.charmap": "qwerty2",
+      "hw.keyboard.lid": "yes",
+      "hw.lcd.backlight": "yes",
+      "hw.lcd.circular": "false",
+      "hw.lcd.density": "420",
+      "hw.lcd.depth": "32",
+      "hw.lcd.height": "1920",
+      "hw.lcd.transparent": "false",
+      "hw.lcd.vsync": "60",
+      "hw.lcd.width": "1080",
+      "hw.mainKeys": "no",
+      "hw.multi_display_window": "no",
+      "hw.ramSize": "2048",
+      "hw.rotaryInput": "no",
+      "hw.screen": "multi-touch",
+      "hw.sdCard": "yes",
+      "hw.sensor.hinge": "no",
+      "hw.sensor.hinge.count": "0",
+      "hw.sensor.hinge.fold_to_displayRegion.0.1_at_posture": "1",
+      "hw.sensor.hinge.resizable.config": "1",
+      "hw.sensor.hinge.sub_type": "0",
+      "hw.sensor.hinge.type": "0",
+      "hw.sensor.roll": "no",
+      "hw.sensor.roll.count": "0",
+      "hw.sensor.roll.resize_to_displayRegion.0.1_at_posture": "6",
+      "hw.sensor.roll.resize_to_displayRegion.0.2_at_posture": "6",
+      "hw.sensor.roll.resize_to_displayRegion.0.3_at_posture": "6",
+      "hw.sensors.gyroscope_uncalibrated": "yes",
+      "hw.sensors.heading": "no",
+      "hw.sensors.heart_rate": "no",
+      "hw.sensors.humidity": "yes",
+      "hw.sensors.light": "yes",
+      "hw.sensors.magnetic_field": "yes",
+      "hw.sensors.magnetic_field_uncalibrated": "yes",
+      "hw.sensors.orientation": "yes",
+      "hw.sensors.pressure": "yes",
+      "hw.sensors.proximity": "yes",
+      "hw.sensors.rgbclight": "no",
+      "hw.sensors.temperature": "yes",
+      "hw.sensors.wrist_tilt": "no",
+      "hw.touchpad0": "no",
+      "hw.touchpad0.height": "400",
+      "hw.touchpad0.width": "600",
+      "hw.trackBall": "no",
+      "hw.useext4": "yes",
+      "image.sysdir.1": "system-images\\android-26\\default\\x86_64\\",
+      "tag.display": "Default Android System Image",
+      "tag.displaynames": "Default Android System Image",
+      "tag.id": "default",
+      "tag.ids": "default"
+    },
+    "boot_s": 50.5,
+    "device": {
+      "ro.build.fingerprint": "Android/sdk_phone_x86_64/generic_x86_64:8.0.0/OSR1.180418.004/4931640:userdebug/test-keys",
+      "ro.build.version.sdk": "26",
+      "ro.product.cpu.abi": "x86_64"
+    },
+    "emulator_version": "36.6.11.0",
+    "host": {
+      "cpu": "Intel(R) Core(TM) i9-14900K",
+      "load_at_start": 90,
+      "logical_cpus": 32,
+      "os": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.0"
+    },
+    "image": "system-images;android-26;default;x86_64"
+  },
+  "factors": {
+    "memory": 1.5,
+    "mt": 1.25,
+    "note": "proposed defaults; the owner sets them after R0",
+    "ocr_latency": 3.0,
+    "time": 3.0
+  },
+  "frames": 8,
+  "host": {
+    "arch": "x86_64",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "os": "windows",
+    "threads": 32
+  },
+  "kind": "vt-calibration",
+  "mt_chars_by_area": {
+    "__menu": 9
+  },
+  "ocr_source": "host record pass (no Android PaddleOCR build yet)",
+  "rows": [
+    {
+      "budget_class": "Standard",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 2559.0,
+        "per_second": 11977.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "predicate",
+      "units_per_ms_budget": 23.955,
+      "units_per_ms_measured": 71.865
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 5119.0,
+        "per_second": 23955.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "predicate",
+      "units_per_ms_budget": 23.955,
+      "units_per_ms_measured": 71.865
+    },
+    {
+      "budget_class": "Standard",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 1902.0,
+        "per_second": 8901.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "dilation_flood",
+      "units_per_ms_budget": 17.803,
+      "units_per_ms_measured": 53.408
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 3804.0,
+        "per_second": 17803.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "dilation_flood",
+      "units_per_ms_budget": 17.803,
+      "units_per_ms_measured": 53.408
+    },
+    {
+      "budget_class": "Standard",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 561.0,
+        "per_second": 2626.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "levenshtein_cell",
+      "units_per_ms_budget": 5.253,
+      "units_per_ms_measured": 15.76
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 1122.0,
+        "per_second": 5253.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "levenshtein_cell",
+      "units_per_ms_budget": 5.253,
+      "units_per_ms_measured": 15.76
+    },
+    {
+      "budget_class": "Standard",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 63.0,
+        "per_second": 297.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "resize_encode",
+      "units_per_ms_budget": 0.595,
+      "units_per_ms_measured": 1.784
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 127.0,
+        "per_second": 595.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "resize_encode",
+      "units_per_ms_budget": 0.595,
+      "units_per_ms_measured": 1.784
+    },
+    {
+      "budget_class": "Standard",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 0.5,
+        "per_frame": 125.0,
+        "per_second": 586.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "upscale",
+      "units_per_ms_budget": 1.172,
+      "units_per_ms_measured": 3.515
+    },
+    {
+      "budget_class": "Extended",
+      "core_ref": "0.1.0",
+      "device_class": "android-low",
+      "emulator_profile": "android-api26-low",
+      "legacy_page_ocr_max_area_px": 6830976,
+      "legacy_page_ocr_max_calls": {
+        "gta6_buttons": 4,
+        "gta6_lookup": 1
+      },
+      "measured_at": "2026-12-10T04:53:32Z",
+      "memory_cap_mb": 152.285,
+      "memory_factor": 1.5,
+      "memory_peak_mb_measured": 101.523,
+      "mt_chars_per_min_p95": 11.25,
+      "mt_chars_per_session_p95": 11.25,
+      "mt_factor": 1.25,
+      "ocr_latency_factor": 3.0,
+      "ocr_latency_ms": {
+        "<=1M": {
+          "n": 10,
+          "p50": 240.028,
+          "p95": 696.843,
+          "p99": 696.843
+        },
+        "<=256k": {
+          "n": 22,
+          "p50": 196.779,
+          "p95": 473.154,
+          "p99": 497.032
+        }
+      },
+      "reader_fps": 4.679,
+      "rolling_budget_units": {
+        "frame_share": 1.0,
+        "per_frame": 250.0,
+        "per_second": 1172.0
+      },
+      "safety_factor": 3.0,
+      "source_set": "main",
+      "step_family": "upscale",
+      "units_per_ms_budget": 1.172,
+      "units_per_ms_measured": 3.515
+    }
+  ],
+  "step_ms_p95": 71.235,
+  "v": 1
+}

@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Pokud se rozhodnete změny neuložit, obnoví se jejich předchozí hodnoty.",
+  "u.dialogs.change_control_scheme.title": "ZMĚNIT SCHÉMA OVLÁDÁNÍ?",
+  "u.dialogs.controller_disconnected.line": "Připojte bezdrátový ovladač {controller}, abyste mohli hrát.",
+  "u.dialogs.controller_disconnected.title": "OVLADAČ ODPOJEN"
+}

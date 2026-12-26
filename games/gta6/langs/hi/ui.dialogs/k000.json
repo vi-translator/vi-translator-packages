@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "अगर आप अपने बदलाव सेव नहीं करते, तो वे अपने पिछले मानों पर लौट आएँगे।",
+  "u.dialogs.change_control_scheme.title": "कंट्रोल स्कीम बदलें?",
+  "u.dialogs.controller_disconnected.line": "गेम खेलने के लिए अपना {controller} वायरलेस कंट्रोलर कनेक्ट करें।",
+  "u.dialogs.controller_disconnected.title": "कंट्रोलर डिस्कनेक्ट हो गया"
+}

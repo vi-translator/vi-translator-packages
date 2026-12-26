@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "変更を保存しない場合、以前の設定値に戻ります。",
+  "u.dialogs.change_control_scheme.title": "操作タイプを変更しますか？",
+  "u.dialogs.controller_disconnected.line": "プレイするには{controller}ワイヤレスコントローラーを接続してください。",
+  "u.dialogs.controller_disconnected.title": "コントローラーの接続が切断されました"
+}

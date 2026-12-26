@@ -1,0 +1,12 @@
+{
+  "catalog": ">=1.0.0 <2.0.0",
+  "direction": "ltr",
+  "game": "gta6",
+  "inherits": null,
+  "lang": "hi",
+  "license": "LicenseRef-vt-translation-notice",
+  "max_status": "reviewed",
+  "series": "20a9eaed99eb",
+  "version": 2,
+  "vtlp": 2
+}

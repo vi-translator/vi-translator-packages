@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Jika anda memutuskan untuk tidak menyimpan perubahan anda, ia akan dipulihkan kepada nilai sebelumnya.",
+  "u.dialogs.change_control_scheme.title": "TUKAR SKEMA KAWALAN?",
+  "u.dialogs.controller_disconnected.line": "Sambungkan pengawal wayarles {controller} anda untuk bermain.",
+  "u.dialogs.controller_disconnected.title": "PENGAWAL TERPUTUS SAMBUNGAN"
+}

@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "إذا قرّرت عدم حفظ تغييراتك، فستُعاد إلى قيمها السابقة.",
+  "u.dialogs.change_control_scheme.title": "تغيير نظام التحكم؟",
+  "u.dialogs.controller_disconnected.line": "وصّل وحدة التحكم اللاسلكية {controller} لتلعب.",
+  "u.dialogs.controller_disconnected.title": "وحدة التحكم غير متصلة"
+}

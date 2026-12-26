@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "Als je ervoor kiest je wijzigingen niet op te slaan, worden de vorige waarden hersteld.",
+  "u.dialogs.change_control_scheme.title": "BESTURINGSSCHEMA WIJZIGEN?",
+  "u.dialogs.controller_disconnected.line": "Verbind je draadloze {controller}-controller om te spelen.",
+  "u.dialogs.controller_disconnected.title": "CONTROLLER LOSGEKOPPELD"
+}

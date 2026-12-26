@@ -14,12 +14,16 @@ Thank you for helping. Please read this once; check.yml enforces most of it.
 ## What you may change
 
 Only data in these folders: `games/<id>/package/**`, `games/<id>/strings/**`,
-`games/<id>/langs/**`, `games/<id>/evidence/**`, `games/<id>~<variant>/(package|evidence)/**`, and
+`games/<id>/langs/**`, `games/<id>/evidence/**`, `games/<id>~<name>/(package|evidence)/**`, and
 `libraries/<id>/**` (its publisher and maintainers only). Files must be `.json`, `.jsonl` or `.png`.
 No code, scripts, archives or executables anywhere (rule 5a). Everything else is the owner's.
 
 Contributors may not change `series`, `version` or `max_status` in `lang.json`, and may not set or
 clear `reviewed` in `status.json`: the release tooling does that from reviewer approvals.
+
+A game that has a package already can have yours too: give it an id of its own (`c.<you>.<name>`) and put it into
+`games/<id>~<name>/package/` (Package Studio does this for you). Never change the id of the package that is there. The
+game's `strings/` and `langs/` are shared by all its packages and stay in `games/<id>/`.
 
 ## Frames and images: privacy first
 

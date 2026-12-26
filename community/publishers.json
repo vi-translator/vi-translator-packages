@@ -1,5 +1,5 @@
 {
  "kind": "publishers",
- "about": "Package-id namespaces and their publishers (design 8.3, 10.2). `vt` is the owner. A namespace entry: {\"github_user_id\": N, \"display\": \"...\", \"libraries\": [\"<id>\"], \"maintainers\": [N | {\"id\": N, \"scope\": [\"<library>\"]}]}. Only the owner edits this file.",
+ "about": "Package-id namespaces and their publishers (design 8.3, 10.2). `vt` is the owner. A namespace entry: {\"github_user_id\": N, \"github_login\": \"...\" (shown as By @...), \"display\": \"...\", \"libraries\": [\"<id>\"], \"maintainers\": [N | {\"id\": N, \"scope\": [\"<library>\"]}]}. Only the owner edits this file.",
  "namespaces": {}
 }

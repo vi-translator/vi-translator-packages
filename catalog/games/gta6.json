@@ -1,0 +1,11 @@
+{
+ "kind": "game",
+ "id": "gta6",
+ "name": {
+  "en": "Grand Theft Auto VI"
+ },
+ "developer": "Rockstar Games",
+ "publisher": "Rockstar Games",
+ "released": "2026-11-19",
+ "picture": "gta6.png"
+}

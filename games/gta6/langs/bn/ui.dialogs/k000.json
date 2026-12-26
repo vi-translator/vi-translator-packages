@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "পরিবর্তনগুলো সংরক্ষণ না করার সিদ্ধান্ত নিলে সেগুলো আগের মানে ফিরিয়ে দেওয়া হবে।",
+  "u.dialogs.change_control_scheme.title": "কন্ট্রোল স্কিম বদলাবেন?",
+  "u.dialogs.controller_disconnected.line": "গেমটি খেলতে আপনার {controller} ওয়্যারলেস কন্ট্রোলার সংযুক্ত করুন।",
+  "u.dialogs.controller_disconnected.title": "কন্ট্রোলারের সংযোগ বিচ্ছিন্ন"
+}

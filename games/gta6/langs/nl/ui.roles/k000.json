@@ -1,0 +1,7 @@
+{
+  "u.roles.dpad": "richtingsknoppen",
+  "u.roles.options": "OPTIONS-knop",
+  "u.roles.stick_l": "linkerjoystick",
+  "u.roles.stick_r": "rechterjoystick",
+  "u.roles.view_touchpad": "touchpad"
+}

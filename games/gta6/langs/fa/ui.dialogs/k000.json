@@ -1,0 +1,6 @@
+{
+  "u.dialogs.change_control_scheme.line": "اگر تصمیم بگیرید تغییراتتان را ذخیره نکنید، به مقادیر قبلی بازگردانده می‌شوند.",
+  "u.dialogs.change_control_scheme.title": "طرح کنترل تغییر کند؟",
+  "u.dialogs.controller_disconnected.line": "برای بازی، دستهٔ بی‌سیم {controller} خود را وصل کنید.",
+  "u.dialogs.controller_disconnected.title": "اتصال دسته قطع شد"
+}

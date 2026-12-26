@@ -53,6 +53,10 @@ protected terms. Large changes (more than 500 lines in a language per release) a
 detector flags need two language reviewers. Critical lines (warnings, prices, controls) always need
 two reviewers and a machine back-translation check in the Release PR.
 
+The checks refuse a line whose digits, prices or links are not those of the English. `vtpkg lint lang --strict games/<id>
+--review community/review-exceptions.json` names them on your PC. Where the wording is right as it is ("fifty-nine" for
+59), say so in the pull request: a reviewer can let exactly those lines through, in the same list as above.
+
 ## Sending it from Package Studio
 
 Publish in Package Studio does all of this for you: it checks the package, shows you each picture and

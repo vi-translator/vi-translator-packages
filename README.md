@@ -1,6 +1,6 @@
-# VI Translator packages
+# VI Translator packages: the signed files
 
-The signed game packages that [VI Translator](https://vitranslator.app) downloads, served at `https://packages.vitranslator.app/v2/`.
+This branch is what [VI Translator](https://vitranslator.app) downloads, served at `https://packages.vitranslator.app/v2/`. The packages themselves, and how to send one, are on the branch [`main`](https://github.com/vi-translator/vi-translator-packages).
 
 - `v2/index.json` lists the games. `v2/timestamp.json` proves that the list is fresh. `v2/root/` names the keys that sign them.
 - `v2/blob/` holds the files, each named by its SHA-256.
